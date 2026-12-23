@@ -1,0 +1,239 @@
+/**
+ * নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা (Backend API + Web App)
+ * Deploy as Web App: Execute as "Me", Who has access "Anyone"
+ */
+
+const SHEETS = {
+  CUSTOMERS: 'Customers',
+  TX: 'Transactions',
+  CASH: 'Cashbook',
+  STOCK: 'Stock',
+  NOTES: 'Notes',
+  PAYREQ: 'PaymentRequests',
+  SETTINGS: 'Settings'
+};
+
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const defs = {
+    [SHEETS.CUSTOMERS]: ['id', 'name', 'phone', 'type', 'address', 'createdAt'],
+    [SHEETS.TX]: ['id', 'customerId', 'txType', 'amount', 'note', 'date'],
+    [SHEETS.CASH]: ['id', 'entryType', 'title', 'amount', 'note', 'date'],
+    [SHEETS.STOCK]: ['id', 'name', 'buyPrice', 'sellPrice', 'qty', 'unit', 'updatedAt'],
+    [SHEETS.NOTES]: ['id', 'title', 'body', 'date'],
+    [SHEETS.PAYREQ]: ['id', 'customerName', 'phone', 'method', 'amount', 'trxId', 'status', 'date'],
+    [SHEETS.SETTINGS]: ['key', 'value']
+  };
+
+  Object.keys(defs).forEach(name => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      sh.appendRow(defs[name]);
+    }
+  });
+
+  const sSh = ss.getSheetByName(SHEETS.SETTINGS);
+  if (sSh.getLastRow() <= 1) {
+    const defaults = [
+      ['shopName', 'নাজমুল মেডিকেল হল'],
+      ['shopPhone', ''],
+      ['shopAddress', ''],
+      ['pin', '1234'],
+      ['bkash', ''],
+      ['nagad', ''],
+      ['qrUrl', '']
+    ];
+    defaults.forEach(r => sSh.appendRow(r));
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getTable(sheetName) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const values = sh.getDataRange().getValues();
+  const headers = values[0];
+  return values.slice(1).map(row => {
+    const o = {};
+    headers.forEach((h, i) => o[h] = row[i]);
+    return o;
+  });
+}
+
+function getSettingsMap() {
+  const rows = getTable(SHEETS.SETTINGS);
+  const map = {};
+  rows.forEach(r => { if (r.key) map[r.key] = String(r.value ?? ''); });
+  return map;
+}
+
+function doGet(e) {
+  setupSheets();
+  const action = (e && e.parameter && e.parameter.action) || '';
+
+  if (action === 'all') {
+    return jsonOut({
+      ok: true,
+      customers: getTable(SHEETS.CUSTOMERS),
+      tx: getTable(SHEETS.TX),
+      cash: getTable(SHEETS.CASH),
+      stock: getTable(SHEETS.STOCK),
+      notes: getTable(SHEETS.NOTES),
+      payreq: getTable(SHEETS.PAYREQ),
+      settings: getSettingsMap()
+    });
+  }
+
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function doPost(e) {
+  setupSheets();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let body = {};
+  try {
+    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return jsonOut({ ok: false, error: 'Invalid JSON' });
+  }
+
+  const action = body.action;
+  const now = new Date().toLocaleString('en-GB');
+
+  try {
+    if (action === 'addCustomer') {
+      const sh = ss.getSheetByName(SHEETS.CUSTOMERS);
+      const id = 'C' + Date.now();
+      sh.appendRow([id, body.name || '', String(body.phone || ''), body.type || 'customer', body.address || '', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'deleteCustomer') {
+      deleteById(SHEETS.CUSTOMERS, body.id);
+      return jsonOut({ ok: true });
+    }
+
+    if (action === 'addTx') {
+      const sh = ss.getSheetByName(SHEETS.TX);
+      const id = 'T' + Date.now();
+      sh.appendRow([id, body.customerId, body.txType, Number(body.amount || 0), body.note || '', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'deleteTx') {
+      deleteById(SHEETS.TX, body.id);
+      return jsonOut({ ok: true });
+    }
+
+    if (action === 'addCash') {
+      const sh = ss.getSheetByName(SHEETS.CASH);
+      const id = 'K' + Date.now();
+      sh.appendRow([id, body.entryType || 'sale', body.title || '', Number(body.amount || 0), body.note || '', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'deleteCash') {
+      deleteById(SHEETS.CASH, body.id);
+      return jsonOut({ ok: true });
+    }
+
+    if (action === 'addStock') {
+      const sh = ss.getSheetByName(SHEETS.STOCK);
+      const id = 'S' + Date.now();
+      sh.appendRow([id, body.name || '', Number(body.buyPrice || 0), Number(body.sellPrice || 0), Number(body.qty || 0), body.unit || 'পিস', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'updateStockQty') {
+      const sh = ss.getSheetByName(SHEETS.STOCK);
+      const data = sh.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]) === String(body.id)) {
+          sh.getRange(i + 1, 5).setValue(Number(body.qty || 0));
+          sh.getRange(i + 1, 7).setValue(now);
+          return jsonOut({ ok: true });
+        }
+      }
+      return jsonOut({ ok: false, error: 'Item not found' });
+    }
+
+    if (action === 'deleteStock') {
+      deleteById(SHEETS.STOCK, body.id);
+      return jsonOut({ ok: true });
+    }
+
+    if (action === 'addNote') {
+      const sh = ss.getSheetByName(SHEETS.NOTES);
+      const id = 'N' + Date.now();
+      sh.appendRow([id, body.title || '', body.body || '', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'deleteNote') {
+      deleteById(SHEETS.NOTES, body.id);
+      return jsonOut({ ok: true });
+    }
+
+    if (action === 'addPayReq') {
+      const sh = ss.getSheetByName(SHEETS.PAYREQ);
+      const id = 'P' + Date.now();
+      sh.appendRow([id, body.customerName || '', String(body.phone || ''), body.method || 'bKash', Number(body.amount || 0), body.trxId || '', 'Pending', now]);
+      return jsonOut({ ok: true, id });
+    }
+
+    if (action === 'updatePayReqStatus') {
+      const sh = ss.getSheetByName(SHEETS.PAYREQ);
+      const data = sh.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]) === String(body.id)) {
+          sh.getRange(i + 1, 7).setValue(body.status || 'Approved');
+          return jsonOut({ ok: true });
+        }
+      }
+      return jsonOut({ ok: false, error: 'Request not found' });
+    }
+
+    if (action === 'saveSettings') {
+      const sh = ss.getSheetByName(SHEETS.SETTINGS);
+      const data = sh.getDataRange().getValues();
+      const map = body.settings || {};
+      const existing = {};
+      for (let i = 1; i < data.length; i++) {
+        existing[data[i][0]] = i + 1;
+      }
+      Object.keys(map).forEach(k => {
+        if (existing[k]) {
+          sh.getRange(existing[k], 2).setValue(map[k]);
+        } else {
+          sh.appendRow([k, map[k]]);
+        }
+      });
+      return jsonOut({ ok: true });
+    }
+
+    return jsonOut({ ok: false, error: 'Unknown action: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+function deleteById(sheetName, id) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  const data = sh.getDataRange().getValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][0]) === String(id)) {
+      sh.deleteRow(i + 1);
+      return true;
+    }
+  }
+  return false;
+}
