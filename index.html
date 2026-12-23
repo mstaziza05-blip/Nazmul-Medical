@@ -1,239 +1,547 @@
-/**
- * নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা (Backend API + Web App)
- * Deploy as Web App: Execute as "Me", Who has access "Anyone"
- */
-
-const SHEETS = {
-  CUSTOMERS: 'Customers',
-  TX: 'Transactions',
-  CASH: 'Cashbook',
-  STOCK: 'Stock',
-  NOTES: 'Notes',
-  PAYREQ: 'PaymentRequests',
-  SETTINGS: 'Settings'
-};
-
-function setupSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const defs = {
-    [SHEETS.CUSTOMERS]: ['id', 'name', 'phone', 'type', 'address', 'createdAt'],
-    [SHEETS.TX]: ['id', 'customerId', 'txType', 'amount', 'note', 'date'],
-    [SHEETS.CASH]: ['id', 'entryType', 'title', 'amount', 'note', 'date'],
-    [SHEETS.STOCK]: ['id', 'name', 'buyPrice', 'sellPrice', 'qty', 'unit', 'updatedAt'],
-    [SHEETS.NOTES]: ['id', 'title', 'body', 'date'],
-    [SHEETS.PAYREQ]: ['id', 'customerName', 'phone', 'method', 'amount', 'trxId', 'status', 'date'],
-    [SHEETS.SETTINGS]: ['key', 'value']
-  };
-
-  Object.keys(defs).forEach(name => {
-    let sh = ss.getSheetByName(name);
-    if (!sh) {
-      sh = ss.insertSheet(name);
-      sh.appendRow(defs[name]);
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
     }
-  });
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 72px; }
+    header {
+      background: var(--primary); color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { opacity: .9; font-size: 12px; display: block; }
+    .container { max-width: 980px; margin: 12px auto; padding: 0 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 680px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .stat small { color: var(--muted); display: block; font-size: 12px; }
+    .stat strong { font-size: 20px; }
+    .due { color: var(--danger); }
+    .paid { color: var(--success); }
+    .warn { color: var(--warn); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    input, select, textarea, button {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
+    }
+    input, select, textarea { background: #fff; flex: 1; min-width: 150px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--primary-dark); }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button.secondary { background: #475569; }
+    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .list-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #e2e8f0; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; z-index: 30;
+    }
+    .bottom-nav button {
+      flex: 1; background: transparent; color: var(--muted); border-radius: 0;
+      padding: 10px 4px; font-size: 12px; font-weight: 600; border: none;
+    }
+    .bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none;
+      align-items: center; justify-content: center; padding: 12px; z-index: 50;
+    }
+    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow: auto; }
+    .lock-screen {
+      position: fixed; inset: 0; background: var(--primary); color: #fff; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lock-box { background: #fff; color: var(--text); padding: 24px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; }
+    .status-bar { font-size: 12px; color: #ccfbf1; }
+    @media print {
+      header, .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      .card { border: none; }
+    }
+  </style>
+</head>
+<body>
 
-  const sSh = ss.getSheetByName(SHEETS.SETTINGS);
-  if (sSh.getLastRow() <= 1) {
-    const defaults = [
-      ['shopName', 'নাজমুল মেডিকেল হল'],
-      ['shopPhone', ''],
-      ['shopAddress', ''],
-      ['pin', '1234'],
-      ['bkash', ''],
-      ['nagad', ''],
-      ['qrUrl', '']
-    ];
-    defaults.forEach(r => sSh.appendRow(r));
-  }
-}
+  <!-- PIN Lock Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <h2 style="margin-top:0;color:var(--primary)">নাজমুল মেডিকেল হল</h2>
+      <p style="color:var(--muted);font-size:13px;">অ্যাপে প্রবেশ করতে PIN দিন (ডিফল্ট: 1234)</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN লিখুন" style="width:100%;text-align:center;font-size:18px;margin-bottom:10px;" />
+      <button onclick="unlockApp()" style="width:100%;">প্রবেশ করুন</button>
+      <p id="pinError" style="color:var(--danger);font-size:12px;"></p>
+    </div>
+  </div>
 
-function jsonOut(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+  <header>
+    <div>
+      <h1 id="shopTitle">নাজমুল মেডিকেল হল</h1>
+      <small class="status-bar" id="syncStatus">লোড হচ্ছে...</small>
+    </div>
+    <div class="no-print" style="display:flex;gap:6px;">
+      <button class="secondary" onclick="loadData()" style="padding:6px 10px;font-size:12px;">রিফ্রেশ</button>
+      <button class="secondary" onclick="window.print()" style="padding:6px 10px;font-size:12px;">প্রিন্ট</button>
+    </div>
+  </header>
 
-function getTable(sheetName) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const values = sh.getDataRange().getValues();
-  const headers = values[0];
-  return values.slice(1).map(row => {
-    const o = {};
-    headers.forEach((h, i) => o[h] = row[i]);
-    return o;
-  });
-}
+  <div class="container">
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab active">
+      <div class="grid-3">
+        <div class="card stat"><small>মোট পাবো (বাকি)</small><strong class="due" id="sumDue">৳0</strong></div>
+        <div class="card stat"><small>মোট দেবো (অগ্রিম)</small><strong class="paid" id="sumCredit">৳0</strong></div>
+        <div class="card stat"><small>ক্যাশ ব্যালেন্স</small><strong id="sumCash">৳0</strong></div>
+      </div>
+      <div class="grid-2">
+        <div class="card stat"><small>মোট বেচাকেনা</small><strong class="paid" id="sumSale">৳0</strong></div>
+        <div class="card stat"><small>মোট খরচ/ক্রয়</small><strong class="due" id="sumExpense">৳0</strong></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">দ্রুত কাজ</h3>
+        <div class="row">
+          <button onclick="switchTab('khata'); openCustomerModal()">+ নতুন কাস্টমার</button>
+          <button class="success" onclick="switchTab('cash'); openCashModal('sale')">+ বিক্রি এন্ট্রি</button>
+          <button class="danger" onclick="switchTab('cash'); openCashModal('expense')">- খরচ এন্ট্রি</button>
+          <button class="outline" onclick="switchTab('stock')">স্টক দেখুন</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">সাম্প্রতিক লেনদেন</h3>
+        <div id="recentTx"></div>
+      </div>
+    </section>
 
-function getSettingsMap() {
-  const rows = getTable(SHEETS.SETTINGS);
-  const map = {};
-  rows.forEach(r => { if (r.key) map[r.key] = String(r.value ?? ''); });
-  return map;
-}
+    <!-- TAB 2: KHATA -->
+    <section id="tab-khata" class="tab">
+      <div class="card no-print">
+        <div class="row">
+          <input id="custSearch" placeholder="নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..." oninput="renderKhata()" />
+          <select id="custFilter" onchange="renderKhata()" style="max-width:160px;">
+            <option value="all">সকল হিসাব</option>
+            <option value="customer">কাস্টমার</option>
+            <option value="supplier">সাপ্লায়ার</option>
+            <option value="due">শুধু বাকি আছে</option>
+          </select>
+          <button onclick="openCustomerModal()">+ নতুন হিসাব</button>
+        </div>
+      </div>
+      <div id="khataList" class="card"></div>
+      <div id="khataDetail" class="card" style="display:none;"></div>
+    </section>
 
-function doGet(e) {
-  setupSheets();
-  const action = (e && e.parameter && e.parameter.action) || '';
+    <!-- TAB 3: CASHBOOK -->
+    <section id="tab-cash" class="tab">
+      <div class="card no-print">
+        <div class="row">
+          <button class="success" onclick="openCashModal('sale')">+ নগদ বিক্রি</button>
+          <button class="danger" onclick="openCashModal('expense')">- খরচ / ক্রয়</button>
+        </div>
+      </div>
+      <div class="card" id="cashList"></div>
+    </section>
 
-  if (action === 'all') {
-    return jsonOut({
-      ok: true,
-      customers: getTable(SHEETS.CUSTOMERS),
-      tx: getTable(SHEETS.TX),
-      cash: getTable(SHEETS.CASH),
-      stock: getTable(SHEETS.STOCK),
-      notes: getTable(SHEETS.NOTES),
-      payreq: getTable(SHEETS.PAYREQ),
-      settings: getSettingsMap()
-    });
-  }
+    <!-- TAB 4: STOCK -->
+    <section id="tab-stock" class="tab">
+      <div class="card no-print">
+        <div class="row">
+          <input id="stockSearch" placeholder="ওষুধ বা পণ্যের নাম..." oninput="renderStock()" />
+          <button onclick="openStockModal()">+ নতুন পণ্য</button>
+        </div>
+      </div>
+      <div class="card" id="stockList"></div>
+    </section>
 
-  return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-}
+    <!-- TAB 5: MORE (PAY, NOTES, REPORTS, SETTINGS) -->
+    <section id="tab-more" class="tab">
+      <div class="card">
+        <h3 style="margin-top:0;">💳 ডিজিটাল পেমেন্ট ও QR (বিকল্প)</h3>
+        <div id="payInfo" style="margin-bottom:10px;"></div>
+        <div class="row no-print">
+          <button onclick="openPayReqModal()">+ পেমেন্ট রিকোয়েস্ট (TrxID)</button>
+        </div>
+        <div id="payReqList"></div>
+      </div>
 
-function doPost(e) {
-  setupSheets();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let body = {};
-  try {
-    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-  } catch (err) {
-    return jsonOut({ ok: false, error: 'Invalid JSON' });
-  }
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">📝 ব্যবসার নোটস</h3>
+          <button onclick="openNoteModal()">+ নতুন নোট</button>
+        </div>
+        <div id="notesList"></div>
+      </div>
 
-  const action = body.action;
-  const now = new Date().toLocaleString('en-GB');
+      <div class="card">
+        <h3 style="margin-top:0;">⚙️ সেটিংস ও পিন</h3>
+        <div class="row"><input id="setShopName" placeholder="দোকানের নাম" /></div>
+        <div class="row">
+          <input id="setPhone" placeholder="দোকানের মোবাইল নম্বর" />
+          <input id="setPin" placeholder="অ্যাপ PIN (যেমন 1234)" />
+        </div>
+        <div class="row">
+          <input id="setBkash" placeholder="bKash নম্বর" />
+          <input id="setNagad" placeholder="Nagad নম্বর" />
+        </div>
+        <div class="row"><input id="setQrUrl" placeholder="QR ছবির ডাইরেক্ট লিংক (ঐচ্ছিক)" /></div>
+        <div class="row"><input id="setAddress" placeholder="ঠিকানা" /></div>
+        <button onclick="saveSettings()">সেটিংস সেভ করুন</button>
+      </div>
+    </section>
+  </div>
 
-  try {
-    if (action === 'addCustomer') {
-      const sh = ss.getSheetByName(SHEETS.CUSTOMERS);
-      const id = 'C' + Date.now();
-      sh.appendRow([id, body.name || '', String(body.phone || ''), body.type || 'customer', body.address || '', now]);
-      return jsonOut({ ok: true, id });
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button class="active" data-tab="home" onclick="switchTab('home')">হোম</button>
+    <button data-tab="khata" onclick="switchTab('khata')">বাকি খাতা</button>
+    <button data-tab="cash" onclick="switchTab('cash')">ক্যাশবক্স</button>
+    <button data-tab="stock" onclick="switchTab('stock')">স্টক</button>
+    <button data-tab="more" onclick="switchTab('more')">আরও</button>
+  </nav>
+
+  <!-- Generic Modal -->
+  <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <script>
+    // ====== এখানে আপনার Google Apps Script Web App URL বসান ======
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzrY_os5448SSOAaE1s7rE-PcB-1w_C2MXAf93IAYVIGxwbKWLYaXPqN_YxMsJeuEhL/exec';
+    // ===============================================================
+
+    let db = {
+      customers: [], tx: [], cash: [], stock: [], notes: [], payreq: [],
+      settings: { shopName: 'নাজমুল মেডিকেল হল', pin: '1234' }
+    };
+    let selectedCustomerId = null;
+
+    const money = n => '৳' + Number(n || 0).toLocaleString('en-IN');
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function setStatus(msg) { document.getElementById('syncStatus').textContent = msg; }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.bottom-nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
     }
 
-    if (action === 'deleteCustomer') {
-      deleteById(SHEETS.CUSTOMERS, body.id);
-      return jsonOut({ ok: true });
+    function openModal(html) {
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBg').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+
+    async function apiPost(payload) {
+      if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
+        alert('অনুগ্রহ করে index.html-এ আপনার Google Apps Script Web App URL বসান।');
+        return { ok: false };
+      }
+      setStatus('সিঙ্ক হচ্ছে...');
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json.ok) await loadData();
+      else alert('ত্রুটি: ' + (json.error || 'অজানা সমস্যা'));
+      return json;
     }
 
-    if (action === 'addTx') {
-      const sh = ss.getSheetByName(SHEETS.TX);
-      const id = 'T' + Date.now();
-      sh.appendRow([id, body.customerId, body.txType, Number(body.amount || 0), body.note || '', now]);
-      return jsonOut({ ok: true, id });
-    }
-
-    if (action === 'deleteTx') {
-      deleteById(SHEETS.TX, body.id);
-      return jsonOut({ ok: true });
-    }
-
-    if (action === 'addCash') {
-      const sh = ss.getSheetByName(SHEETS.CASH);
-      const id = 'K' + Date.now();
-      sh.appendRow([id, body.entryType || 'sale', body.title || '', Number(body.amount || 0), body.note || '', now]);
-      return jsonOut({ ok: true, id });
-    }
-
-    if (action === 'deleteCash') {
-      deleteById(SHEETS.CASH, body.id);
-      return jsonOut({ ok: true });
-    }
-
-    if (action === 'addStock') {
-      const sh = ss.getSheetByName(SHEETS.STOCK);
-      const id = 'S' + Date.now();
-      sh.appendRow([id, body.name || '', Number(body.buyPrice || 0), Number(body.sellPrice || 0), Number(body.qty || 0), body.unit || 'পিস', now]);
-      return jsonOut({ ok: true, id });
-    }
-
-    if (action === 'updateStockQty') {
-      const sh = ss.getSheetByName(SHEETS.STOCK);
-      const data = sh.getDataRange().getValues();
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]) === String(body.id)) {
-          sh.getRange(i + 1, 5).setValue(Number(body.qty || 0));
-          sh.getRange(i + 1, 7).setValue(now);
-          return jsonOut({ ok: true });
+    async function loadData() {
+      if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
+        setStatus('ডেমো মোড (API_URL বসান)');
+        renderAll();
+        return;
+      }
+      try {
+        setStatus('লোড হচ্ছে...');
+        const res = await fetch(API_URL + '?action=all');
+        const json = await res.json();
+        if (json.ok) {
+          db = json;
+          setStatus('Google Sheet সিঙ্কড');
+          renderAll();
         }
+      } catch (e) {
+        setStatus('অফলাইন / লোড হয়নি');
       }
-      return jsonOut({ ok: false, error: 'Item not found' });
     }
 
-    if (action === 'deleteStock') {
-      deleteById(SHEETS.STOCK, body.id);
-      return jsonOut({ ok: true });
-    }
-
-    if (action === 'addNote') {
-      const sh = ss.getSheetByName(SHEETS.NOTES);
-      const id = 'N' + Date.now();
-      sh.appendRow([id, body.title || '', body.body || '', now]);
-      return jsonOut({ ok: true, id });
-    }
-
-    if (action === 'deleteNote') {
-      deleteById(SHEETS.NOTES, body.id);
-      return jsonOut({ ok: true });
-    }
-
-    if (action === 'addPayReq') {
-      const sh = ss.getSheetByName(SHEETS.PAYREQ);
-      const id = 'P' + Date.now();
-      sh.appendRow([id, body.customerName || '', String(body.phone || ''), body.method || 'bKash', Number(body.amount || 0), body.trxId || '', 'Pending', now]);
-      return jsonOut({ ok: true, id });
-    }
-
-    if (action === 'updatePayReqStatus') {
-      const sh = ss.getSheetByName(SHEETS.PAYREQ);
-      const data = sh.getDataRange().getValues();
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]) === String(body.id)) {
-          sh.getRange(i + 1, 7).setValue(body.status || 'Approved');
-          return jsonOut({ ok: true });
-        }
+    function unlockApp() {
+      const entered = document.getElementById('pinInput').value.trim();
+      const realPin = String((db.settings && db.settings.pin) || '1234');
+      if (entered === realPin) {
+        document.getElementById('lockScreen').style.display = 'none';
+      } else {
+        document.getElementById('pinError').textContent = 'ভুল PIN! আবার চেষ্টা করুন।';
       }
-      return jsonOut({ ok: false, error: 'Request not found' });
     }
 
-    if (action === 'saveSettings') {
-      const sh = ss.getSheetByName(SHEETS.SETTINGS);
-      const data = sh.getDataRange().getValues();
-      const map = body.settings || {};
-      const existing = {};
-      for (let i = 1; i < data.length; i++) {
-        existing[data[i][0]] = i + 1;
-      }
-      Object.keys(map).forEach(k => {
-        if (existing[k]) {
-          sh.getRange(existing[k], 2).setValue(map[k]);
-        } else {
-          sh.appendRow([k, map[k]]);
+    function custBalance(cid) {
+      return db.tx.filter(t => String(t.customerId) === String(cid))
+        .reduce((s, t) => s + (t.txType === 'due' ? Number(t.amount) : -Number(t.amount)), 0);
+    }
+
+    function renderAll() {
+      document.getElementById('shopTitle').textContent = db.settings.shopName || 'নাজমুল মেডিকেল হল';
+      renderHome();
+      renderKhata();
+      renderCash();
+      renderStock();
+      renderMore();
+    }
+
+    function renderHome() {
+      let due = 0, credit = 0;
+      db.customers.forEach(c => {
+        const b = custBalance(c.id);
+        if (b > 0) due += b; else credit += Math.abs(b);
+      });
+      const sale = db.cash.filter(x => x.entryType === 'sale').reduce((s, x) => s + Number(x.amount), 0);
+      const exp = db.cash.filter(x => x.entryType !== 'sale').reduce((s, x) => s + Number(x.amount), 0);
+      document.getElementById('sumDue').textContent = money(due);
+      document.getElementById('sumCredit').textContent = money(credit);
+      document.getElementById('sumSale').textContent = money(sale);
+      document.getElementById('sumExpense').textContent = money(exp);
+      document.getElementById('sumCash').textContent = money(sale - exp);
+
+      const recent = [...db.tx].slice(-6).reverse();
+      document.getElementById('recentTx').innerHTML = recent.length ? recent.map(t => {
+        const c = db.customers.find(x => String(x.id) === String(t.customerId));
+        return `<div class="list-item">
+          <div><strong>${esc(c ? c.name : 'অজানা')}</strong><br><small style="color:var(--muted)">${esc(t.note)} • ${esc(t.date)}</small></div>
+          <strong class="${t.txType === 'due' ? 'due' : 'paid'}">${t.txType === 'due' ? '+' : '-'}${money(t.amount)}</strong>
+        </div>`;
+      }).join('') : '<small style="color:var(--muted)">এখনো কোনো লেনদেন নেই।</small>';
+    }
+
+    function renderKhata() {
+      const q = (document.getElementById('custSearch').value || '').toLowerCase();
+      const filter = document.getElementById('custFilter').value;
+      const list = db.customers.filter(c => {
+        const matchQ = String(c.name).toLowerCase().includes(q) || String(c.phone).includes(q);
+        const b = custBalance(c.id);
+        const matchF = filter === 'all' || (filter === 'due' ? b > 0 : c.type === filter);
+        return matchQ && matchF;
+      });
+      document.getElementById('khataList').innerHTML = list.length ? list.map(c => {
+        const b = custBalance(c.id);
+        return `<div class="list-item" style="cursor:pointer;" onclick="selectCustomer('${c.id}')">
+          <div><strong>${esc(c.name)}</strong> <span class="tag">${c.type === 'supplier' ? 'সাপ্লায়ার' : 'কাস্টমার'}</span><br><small style="color:var(--muted)">${esc(c.phone || 'নম্বর নেই')}</small></div>
+          <strong class="${b >= 0 ? 'due' : 'paid'}">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
+        </div>`;
+      }).join('') : '<small style="color:var(--muted)">কোনো হিসাব পাওয়া যায়নি।</small>';
+
+      if (selectedCustomerId) renderCustomerDetail(selectedCustomerId);
+    }
+
+    function selectCustomer(id) {
+      selectedCustomerId = id;
+      renderCustomerDetail(id);
+      document.getElementById('khataDetail').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderCustomerDetail(id) {
+      const c = db.customers.find(x => String(x.id) === String(id));
+      const box = document.getElementById('khataDetail');
+      if (!c) { box.style.display = 'none'; return; }
+      const b = custBalance(c.id);
+      const txs = db.tx.filter(t => String(t.customerId) === String(id)).reverse();
+      const cleanPhone = String(c.phone || '').replace(/\D/g, '');
+      const waMsg = encodeURIComponent(`আসসালামু আলাইকুম ${c.name}, ${db.settings.shopName || 'নাজমুল মেডিকেল হল'}-এ আপনার বর্তমান বাকি ${b} টাকা। সুবিধামতো পরিশোধ করার অনুরোধ রইল।`);
+
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div class="row" style="justify-content:space-between;">
+          <div><h3 style="margin:0;">${esc(c.name)}</h3><small style="color:var(--muted)">${esc(c.phone)} ${esc(c.address)}</small></div>
+          <strong class="${b >= 0 ? 'due' : 'paid'}" style="font-size:18px;">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
+        </div>
+        <div class="row no-print">
+          <button class="danger" onclick="openTxModal('${c.id}','due')">- বাকি দিলাম</button>
+          <button class="success" onclick="openTxModal('${c.id}','paid')">+ টাকা পেলাম</button>
+          ${cleanPhone ? `<a href="tel:${cleanPhone}"><button class="secondary" type="button">📞 কল</button></a>` : ''}
+          ${cleanPhone ? `<a target="_blank" href="https://wa.me/88${cleanPhone.replace(/^88/,'')}?text=${waMsg}"><button class="outline" type="button">WhatsApp তাগাদা</button></a>` : ''}
+          ${cleanPhone ? `<a href="sms:${cleanPhone}?body=${waMsg}"><button class="outline" type="button">SMS তাগাদা</button></a>` : ''}
+          <button class="secondary" onclick="if(confirm('হিসাবটি মুছবেন?')) apiPost({action:'deleteCustomer', id:'${c.id}'})">ডিলিট</button>
+        </div>
+        <div>
+          ${txs.length ? txs.map(t => `<div class="list-item">
+            <div><strong>${t.txType === 'due' ? 'বাকি দিলাম' : 'টাকা পেলাম'}</strong><br><small style="color:var(--muted)">${esc(t.note)} • ${esc(t.date)}</small></div>
+            <div><strong class="${t.txType === 'due' ? 'due' : 'paid'}">${money(t.amount)}</strong>
+            <button class="secondary no-print" style="padding:2px 6px;font-size:11px;margin-left:6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteTx',id:'${t.id}'})">×</button></div>
+          </div>`).join('') : '<small style="color:var(--muted)">কোনো লেনদেন নেই।</small>'}
+        </div>`;
+    }
+
+    function renderCash() {
+      const items = [...db.cash].reverse();
+      document.getElementById('cashList').innerHTML = items.length ? items.map(x => `<div class="list-item">
+        <div><strong>${esc(x.title)}</strong> <span class="tag">${x.entryType === 'sale' ? 'বিক্রি' : 'খরচ'}</span><br><small style="color:var(--muted)">${esc(x.note)} • ${esc(x.date)}</small></div>
+        <div><strong class="${x.entryType === 'sale' ? 'paid' : 'due'}">${money(x.amount)}</strong>
+        <button class="secondary no-print" style="padding:2px 6px;font-size:11px;margin-left:6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteCash',id:'${x.id}'})">×</button></div>
+      </div>`).join('') : '<small style="color:var(--muted)">কোনো ক্যাশবক্স এন্ট্রি নেই।</small>';
+    }
+
+    function renderStock() {
+      const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+      const items = db.stock.filter(s => String(s.name).toLowerCase().includes(q));
+      document.getElementById('stockList').innerHTML = items.length ? items.map(s => `<div class="list-item">
+        <div><strong>${esc(s.name)}</strong><br><small style="color:var(--muted)">ক্রয়: ${money(s.buyPrice)} | বিক্রয়: ${money(s.sellPrice)}</small></div>
+        <div class="row" style="margin:0;">
+          <strong>${s.qty} ${esc(s.unit)}</strong>
+          <button class="outline no-print" style="padding:4px 8px;" onclick="apiPost({action:'updateStockQty',id:'${s.id}',qty:${Number(s.qty)+1}})">+</button>
+          <button class="outline no-print" style="padding:4px 8px;" onclick="apiPost({action:'updateStockQty',id:'${s.id}',qty:${Math.max(0,Number(s.qty)-1)}})">-</button>
+          <button class="secondary no-print" style="padding:4px 8px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteStock',id:'${s.id}'})">×</button>
+        </div>
+      </div>`).join('') : '<small style="color:var(--muted)">স্টকে কোনো পণ্য নেই।</small>';
+    }
+
+    function renderMore() {
+      const s = db.settings || {};
+      document.getElementById('payInfo').innerHTML = `
+        <div><strong>bKash:</strong> ${esc(s.bkash || 'সেট করা হয়নি')} | <strong>Nagad:</strong> ${esc(s.nagad || 'সেট করা হয়নি')}</div>
+        ${s.qrUrl ? `<img src="${esc(s.qrUrl)}" style="max-width:160px;margin-top:8px;border-radius:8px;border:1px solid var(--border);" />` : ''}`;
+
+      document.getElementById('payReqList').innerHTML = [...db.payreq].reverse().map(p => `<div class="list-item">
+        <div><strong>${esc(p.customerName)}</strong> (${esc(p.method)}) — ${money(p.amount)}<br><small style="color:var(--muted)">TrxID: ${esc(p.trxId)} • ${esc(p.status)}</small></div>
+        ${p.status === 'Pending' ? `<button class="success no-print" onclick="apiPost({action:'updatePayReqStatus',id:'${p.id}',status:'Approved'})">Approve</button>` : '<span class="tag">Approved</span>'}
+      </div>`).join('') || '<small style="color:var(--muted)">কোনো পেমেন্ট রিকোয়েস্ট নেই।</small>';
+
+      document.getElementById('notesList').innerHTML = [...db.notes].reverse().map(n => `<div class="list-item">
+        <div><strong>${esc(n.title)}</strong><br><small>${esc(n.body)}</small><br><small style="color:var(--muted)">${esc(n.date)}</small></div>
+        <button class="secondary no-print" style="padding:2px 6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteNote',id:'${n.id}'})">×</button>
+      </div>`).join('') || '<small style="color:var(--muted)">কোনো নোট নেই।</small>';
+
+      document.getElementById('setShopName').value = s.shopName || 'নাজমুল মেডিকেল হল';
+      document.getElementById('setPhone').value = s.shopPhone || '';
+      document.getElementById('setPin').value = s.pin || '1234';
+      document.getElementById('setBkash').value = s.bkash || '';
+      document.getElementById('setNagad').value = s.nagad || '';
+      document.getElementById('setQrUrl').value = s.qrUrl || '';
+      document.getElementById('setAddress').value = s.shopAddress || '';
+    }
+
+    // Modals
+    function openCustomerModal() {
+      openModal(`<h3>নতুন হিসাব যোগ করুন</h3>
+        <div class="row"><input id="mCName" placeholder="নাম *" /></div>
+        <div class="row"><input id="mCPhone" placeholder="মোবাইল নম্বর" /></div>
+        <div class="row"><select id="mCType"><option value="customer">কাস্টমার</option><option value="supplier">সাপ্লায়ার</option></select></div>
+        <div class="row"><input id="mCAddr" placeholder="ঠিকানা" /></div>
+        <div class="row"><button onclick="saveCustomer()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function saveCustomer() {
+      const name = document.getElementById('mCName').value.trim();
+      if (!name) return alert('নাম লিখুন');
+      await apiPost({ action:'addCustomer', name, phone: mCPhone.value, type: mCType.value, address: mCAddr.value });
+      closeModal();
+    }
+
+    function openTxModal(cid, txType) {
+      openModal(`<h3>${txType === 'due' ? 'বাকি দিলাম (পাবো)' : 'টাকা পেলাম (জমা)'}</h3>
+        <div class="row"><input id="mTxAmt" type="number" placeholder="টাকার পরিমাণ *" /></div>
+        <div class="row"><input id="mTxNote" placeholder="বিবরণ / ওষুধের নাম" /></div>
+        <div class="row"><button onclick="saveTx('${cid}','${txType}')">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function saveTx(cid, txType) {
+      const amount = Number(document.getElementById('mTxAmt').value);
+      if (!amount || amount <= 0) return alert('সঠিক টাকা লিখুন');
+      await apiPost({ action:'addTx', customerId: cid, txType, amount, note: mTxNote.value });
+      closeModal();
+    }
+
+    function openCashModal(entryType) {
+      openModal(`<h3>${entryType === 'sale' ? 'নগদ বিক্রি' : 'খরচ / ক্রয়'}</h3>
+        <div class="row"><input id="mCaTitle" placeholder="শিরোনাম *" /></div>
+        <div class="row"><input id="mCaAmt" type="number" placeholder="টাকার পরিমাণ *" /></div>
+        <div class="row"><input id="mCaNote" placeholder="নোট" /></div>
+        <div class="row"><button onclick="saveCash('${entryType}')">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function saveCash(entryType) {
+      const amount = Number(document.getElementById('mCaAmt').value);
+      if (!mCaTitle.value.trim() || !amount) return alert('তথ্য দিন');
+      await apiPost({ action:'addCash', entryType, title: mCaTitle.value, amount, note: mCaNote.value });
+      closeModal();
+    }
+
+    function openStockModal() {
+      openModal(`<h3>নতুন ওষুধ / পণ্য</h3>
+        <div class="row"><input id="mStName" placeholder="পণ্যের নাম *" /></div>
+        <div class="row"><input id="mStBuy" type="number" placeholder="ক্রয়মূল্য" /><input id="mStSell" type="number" placeholder="বিক্রয়মূল্য" /></div>
+        <div class="row"><input id="mStQty" type="number" placeholder="পরিমাণ" /><input id="mStUnit" value="পিস" placeholder="একক" /></div>
+        <div class="row"><button onclick="saveStock()">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function saveStock() {
+      if (!mStName.value.trim()) return alert('নাম দিন');
+      await apiPost({ action:'addStock', name: mStName.value, buyPrice: mStBuy.value, sellPrice: mStSell.value, qty: mStQty.value, unit: mStUnit.value });
+      closeModal();
+    }
+
+    function openNoteModal() {
+      openModal(`<h3>নতুন নোট</h3>
+        <div class="row"><input id="mNTitle" placeholder="শিরোনাম *" /></div>
+        <div class="row"><textarea id="mNBody" rows="3" placeholder="নোট লিখুন..."></textarea></div>
+        <div class="row"><button onclick="saveNote()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function saveNote() {
+      if (!mNTitle.value.trim()) return alert('শিরোনাম দিন');
+      await apiPost({ action:'addNote', title: mNTitle.value, body: mNBody.value });
+      closeModal();
+    }
+
+    function openPayReqModal() {
+      openModal(`<h3>পেমেন্ট রিকোয়েস্ট (TrxID)</h3>
+        <div class="row"><input id="mPName" placeholder="কাস্টমারের নাম *" /></div>
+        <div class="row"><input id="mPPhone" placeholder="মোবাইল নম্বর" /></div>
+        <div class="row"><select id="mPMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select><input id="mPAmt" type="number" placeholder="টাকা" /></div>
+        <div class="row"><input id="mPTrx" placeholder="Transaction ID (TrxID) *" /></div>
+        <div class="row"><button onclick="savePayReq()">সাবমিট</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+    }
+    async function savePayReq() {
+      if (!mPName.value.trim() || !mPTrx.value.trim()) return alert('নাম ও TrxID দিন');
+      await apiPost({ action:'addPayReq', customerName: mPName.value, phone: mPPhone.value, method: mPMethod.value, amount: mPAmt.value, trxId: mPTrx.value });
+      closeModal();
+    }
+
+    async function saveSettings() {
+      await apiPost({
+        action: 'saveSettings',
+        settings: {
+          shopName: setShopName.value,
+          shopPhone: setPhone.value,
+          pin: setPin.value || '1234',
+          bkash: setBkash.value,
+          nagad: setNagad.value,
+          qrUrl: setQrUrl.value,
+          shopAddress: setAddress.value
         }
       });
-      return jsonOut({ ok: true });
     }
 
-    return jsonOut({ ok: false, error: 'Unknown action: ' + action });
-  } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
-  }
-}
-
-function deleteById(sheetName, id) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-  const data = sh.getDataRange().getValues();
-  for (let i = data.length - 1; i >= 1; i--) {
-    if (String(data[i][0]) === String(id)) {
-      sh.deleteRow(i + 1);
-      return true;
-    }
-  }
-  return false;
-}
+    loadData();
+  </script>
+</body>
+</html>
