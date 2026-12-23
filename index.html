@@ -2,7 +2,8 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
   <title>নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা</title>
   <style>
     :root {
@@ -17,66 +18,80 @@
       --success: #16a34a;
       --warn: #d97706;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 72px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
     header {
-      background: var(--primary); color: #fff; padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 20;
+      background: var(--primary); color: #fff; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(15,23,42,.12);
     }
-    header h1 { margin: 0; font-size: 18px; }
-    header small { opacity: .9; font-size: 12px; display: block; }
-    .container { max-width: 980px; margin: 12px auto; padding: 0 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 680px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .stat small { color: var(--muted); display: block; font-size: 12px; }
-    .stat strong { font-size: 20px; }
+    header h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .status-bar { font-size: 11px; color: #ccfbf1; display: block; margin-top: 2px; }
+    .container { max-width: 720px; margin: 10px auto; padding: 0 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 480px) { .grid-3 { grid-template-columns: 1fr 1fr; } .grid-3 .span-mob { grid-column: span 2; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .stat small { color: var(--muted); display: block; font-size: 11px; }
+    .stat strong { font-size: 18px; display: block; margin-top: 2px; }
     .due { color: var(--danger); }
     .paid { color: var(--success); }
-    .warn { color: var(--warn); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .row:last-child { margin-bottom: 0; }
     input, select, textarea, button {
-      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
+      min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 15px;
     }
-    input, select, textarea { background: #fff; flex: 1; min-width: 150px; }
-    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button:hover { background: var(--primary-dark); }
+    input, select, textarea { background: #fff; flex: 1; min-width: 0; width: 100%; }
+    .row > input, .row > select { width: auto; min-width: 120px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:active { transform: scale(.98); }
     button.danger { background: var(--danger); }
     button.success { background: var(--success); }
     button.secondary { background: #475569; }
-    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    button.outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .list-item {
-      border-bottom: 1px solid var(--border); padding: 10px 0;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding: 11px 2px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .list-item:last-child { border-bottom: none; }
-    .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #e2e8f0; }
+    .tag { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #e2e8f0; color: #334155; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip { min-height: 36px; padding: 6px 10px; font-size: 13px; border-radius: 99px; background: #e2e8f0; color: #0f172a; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid var(--border); display: flex; z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .bottom-nav button {
-      flex: 1; background: transparent; color: var(--muted); border-radius: 0;
-      padding: 10px 4px; font-size: 12px; font-weight: 600; border: none;
+      flex: 1; min-height: 54px; background: transparent; color: var(--muted); border-radius: 0;
+      padding: 6px 2px; font-size: 12px; font-weight: 600; border: none; flex-direction: column; gap: 2px;
     }
     .bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
     .tab { display: none; }
     .tab.active { display: block; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none;
-      align-items: center; justify-content: center; padding: 12px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none;
+      align-items: flex-end; justify-content: center; z-index: 50;
     }
-    .modal { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow: auto; }
+    @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
+    .modal {
+      background: #fff; border-radius: 18px 18px 0 0; padding: 16px; width: 100%; max-width: 480px;
+      max-height: 88vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) { .modal { border-radius: 14px; } }
     .lock-screen {
       position: fixed; inset: 0; background: var(--primary); color: #fff; z-index: 100;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .lock-box { background: #fff; color: var(--text); padding: 24px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; }
-    .status-bar { font-size: 12px; color: #ccfbf1; }
+    .lock-box { background: #fff; color: var(--text); padding: 22px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; }
+    .toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 99px;
+      font-size: 13px; z-index: 90; display: none; white-space: nowrap;
+    }
     @media print {
-      header, .bottom-nav, .no-print { display: none !important; }
+      header, .bottom-nav, .no-print, .toast { display: none !important; }
       body { background: #fff; padding-bottom: 0; }
       .card { border: none; }
     }
@@ -84,12 +99,11 @@
 </head>
 <body>
 
-  <!-- PIN Lock Screen -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-box">
       <h2 style="margin-top:0;color:var(--primary)">নাজমুল মেডিকেল হল</h2>
-      <p style="color:var(--muted);font-size:13px;">অ্যাপে প্রবেশ করতে PIN দিন (ডিফল্ট: 1234)</p>
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN লিখুন" style="width:100%;text-align:center;font-size:18px;margin-bottom:10px;" />
+      <p style="color:var(--muted);font-size:13px;">PIN দিন (ডিফল্ট: 1234)</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" style="text-align:center;font-size:20px;margin-bottom:10px;" onkeydown="if(event.key==='Enter') unlockApp()" />
       <button onclick="unlockApp()" style="width:100%;">প্রবেশ করুন</button>
       <p id="pinError" style="color:var(--danger);font-size:12px;"></p>
     </div>
@@ -98,154 +112,153 @@
   <header>
     <div>
       <h1 id="shopTitle">নাজমুল মেডিকেল হল</h1>
-      <small class="status-bar" id="syncStatus">লোড হচ্ছে...</small>
+      <small class="status-bar" id="syncStatus">ক্যাশ লোড হচ্ছে...</small>
     </div>
     <div class="no-print" style="display:flex;gap:6px;">
-      <button class="secondary" onclick="loadData()" style="padding:6px 10px;font-size:12px;">রিফ্রেশ</button>
-      <button class="secondary" onclick="window.print()" style="padding:6px 10px;font-size:12px;">প্রিন্ট</button>
+      <button class="secondary" onclick="loadData(true)" style="min-height:36px;padding:6px 10px;font-size:12px;">সিঙ্ক</button>
+      <button class="secondary" onclick="window.print()" style="min-height:36px;padding:6px 10px;font-size:12px;">প্রিন্ট</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- TAB 1: HOME -->
     <section id="tab-home" class="tab active">
       <div class="grid-3">
-        <div class="card stat"><small>মোট পাবো (বাকি)</small><strong class="due" id="sumDue">৳0</strong></div>
-        <div class="card stat"><small>মোট দেবো (অগ্রিম)</small><strong class="paid" id="sumCredit">৳0</strong></div>
-        <div class="card stat"><small>ক্যাশ ব্যালেন্স</small><strong id="sumCash">৳0</strong></div>
+        <div class="card stat"><small>মোট পাবো</small><strong class="due" id="sumDue">৳0</strong></div>
+        <div class="card stat"><small>মোট দেবো</small><strong class="paid" id="sumCredit">৳0</strong></div>
+        <div class="card stat span-mob"><small>ক্যাশ ব্যালেন্স</small><strong id="sumCash">৳0</strong></div>
       </div>
       <div class="grid-2">
-        <div class="card stat"><small>মোট বেচাকেনা</small><strong class="paid" id="sumSale">৳0</strong></div>
-        <div class="card stat"><small>মোট খরচ/ক্রয়</small><strong class="due" id="sumExpense">৳0</strong></div>
+        <div class="card stat"><small>মোট বিক্রি</small><strong class="paid" id="sumSale">৳0</strong></div>
+        <div class="card stat"><small>মোট খরচ</small><strong class="due" id="sumExpense">৳0</strong></div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">দ্রুত কাজ</h3>
-        <div class="row">
+        <h3 style="margin:0 0 8px;font-size:15px;">দ্রুত কাজ</h3>
+        <div class="quick-grid">
           <button onclick="switchTab('khata'); openCustomerModal()">+ নতুন কাস্টমার</button>
-          <button class="success" onclick="switchTab('cash'); openCashModal('sale')">+ বিক্রি এন্ট্রি</button>
+          <button class="success" onclick="switchTab('cash'); openCashModal('sale')">+ নগদ বিক্রি</button>
           <button class="danger" onclick="switchTab('cash'); openCashModal('expense')">- খরচ এন্ট্রি</button>
           <button class="outline" onclick="switchTab('stock')">স্টক দেখুন</button>
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">সাম্প্রতিক লেনদেন</h3>
+        <h3 style="margin:0 0 6px;font-size:15px;">সাম্প্রতিক লেনদেন</h3>
         <div id="recentTx"></div>
       </div>
     </section>
 
-    <!-- TAB 2: KHATA -->
     <section id="tab-khata" class="tab">
       <div class="card no-print">
         <div class="row">
-          <input id="custSearch" placeholder="নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..." oninput="renderKhata()" />
-          <select id="custFilter" onchange="renderKhata()" style="max-width:160px;">
-            <option value="all">সকল হিসাব</option>
+          <input id="custSearch" placeholder="নাম বা নম্বর খুঁজুন..." oninput="renderKhata()" />
+          <select id="custFilter" onchange="renderKhata()" style="max-width:130px;">
+            <option value="all">সব</option>
             <option value="customer">কাস্টমার</option>
             <option value="supplier">সাপ্লায়ার</option>
-            <option value="due">শুধু বাকি আছে</option>
+            <option value="due">বাকি</option>
           </select>
-          <button onclick="openCustomerModal()">+ নতুন হিসাব</button>
         </div>
+        <button onclick="openCustomerModal()" style="width:100%;">+ নতুন হিসাব যোগ করুন</button>
       </div>
-      <div id="khataList" class="card"></div>
       <div id="khataDetail" class="card" style="display:none;"></div>
+      <div id="khataList" class="card"></div>
     </section>
 
-    <!-- TAB 3: CASHBOOK -->
     <section id="tab-cash" class="tab">
-      <div class="card no-print">
-        <div class="row">
-          <button class="success" onclick="openCashModal('sale')">+ নগদ বিক্রি</button>
-          <button class="danger" onclick="openCashModal('expense')">- খরচ / ক্রয়</button>
-        </div>
+      <div class="card no-print quick-grid">
+        <button class="success" onclick="openCashModal('sale')">+ নগদ বিক্রি</button>
+        <button class="danger" onclick="openCashModal('expense')">- খরচ / ক্রয়</button>
       </div>
       <div class="card" id="cashList"></div>
     </section>
 
-    <!-- TAB 4: STOCK -->
     <section id="tab-stock" class="tab">
       <div class="card no-print">
         <div class="row">
-          <input id="stockSearch" placeholder="ওষুধ বা পণ্যের নাম..." oninput="renderStock()" />
-          <button onclick="openStockModal()">+ নতুন পণ্য</button>
+          <input id="stockSearch" placeholder="ওষুধ বা পণ্য খুঁজুন..." oninput="renderStock()" />
+          <button onclick="openStockModal()" style="min-width:96px;">+ পণ্য</button>
         </div>
       </div>
       <div class="card" id="stockList"></div>
     </section>
 
-    <!-- TAB 5: MORE (PAY, NOTES, REPORTS, SETTINGS) -->
     <section id="tab-more" class="tab">
       <div class="card">
-        <h3 style="margin-top:0;">💳 ডিজিটাল পেমেন্ট ও QR (বিকল্প)</h3>
-        <div id="payInfo" style="margin-bottom:10px;"></div>
-        <div class="row no-print">
-          <button onclick="openPayReqModal()">+ পেমেন্ট রিকোয়েস্ট (TrxID)</button>
-        </div>
+        <h3 style="margin:0 0 8px;font-size:15px;">💳 ডিজিটাল পেমেন্ট ও QR</h3>
+        <div id="payInfo" style="margin-bottom:8px;"></div>
+        <button class="no-print" onclick="openPayReqModal()" style="width:100%;margin-bottom:8px;">+ পেমেন্ট রিকোয়েস্ট (TrxID)</button>
         <div id="payReqList"></div>
       </div>
 
       <div class="card">
         <div class="row" style="justify-content:space-between;">
-          <h3 style="margin:0;">📝 ব্যবসার নোটস</h3>
-          <button onclick="openNoteModal()">+ নতুন নোট</button>
+          <h3 style="margin:0;font-size:15px;">📝 নোটস</h3>
+          <button onclick="openNoteModal()" style="min-height:38px;">+ নোট</button>
         </div>
         <div id="notesList"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">⚙️ সেটিংস ও পিন</h3>
+        <h3 style="margin:0 0 8px;font-size:15px;">⚙️ সেটিংস</h3>
         <div class="row"><input id="setShopName" placeholder="দোকানের নাম" /></div>
         <div class="row">
-          <input id="setPhone" placeholder="দোকানের মোবাইল নম্বর" />
-          <input id="setPin" placeholder="অ্যাপ PIN (যেমন 1234)" />
+          <input id="setPhone" inputmode="tel" placeholder="মোবাইল নম্বর" />
+          <input id="setPin" inputmode="numeric" placeholder="PIN" />
         </div>
         <div class="row">
-          <input id="setBkash" placeholder="bKash নম্বর" />
-          <input id="setNagad" placeholder="Nagad নম্বর" />
+          <input id="setBkash" inputmode="tel" placeholder="bKash নম্বর" />
+          <input id="setNagad" inputmode="tel" placeholder="Nagad নম্বর" />
         </div>
-        <div class="row"><input id="setQrUrl" placeholder="QR ছবির ডাইরেক্ট লিংক (ঐচ্ছিক)" /></div>
+        <div class="row"><input id="setQrUrl" placeholder="QR ছবির লিংক" /></div>
         <div class="row"><input id="setAddress" placeholder="ঠিকানা" /></div>
-        <button onclick="saveSettings()">সেটিংস সেভ করুন</button>
+        <button onclick="saveSettings()" style="width:100%;">সেটিংস সেভ করুন</button>
       </div>
     </section>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav no-print">
-    <button class="active" data-tab="home" onclick="switchTab('home')">হোম</button>
-    <button data-tab="khata" onclick="switchTab('khata')">বাকি খাতা</button>
-    <button data-tab="cash" onclick="switchTab('cash')">ক্যাশবক্স</button>
-    <button data-tab="stock" onclick="switchTab('stock')">স্টক</button>
-    <button data-tab="more" onclick="switchTab('more')">আরও</button>
+    <button class="active" data-tab="home" onclick="switchTab('home')"><span>🏠</span>হোম</button>
+    <button data-tab="khata" onclick="switchTab('khata')"><span>📒</span>বাকি</button>
+    <button data-tab="cash" onclick="switchTab('cash')"><span>💵</span>ক্যাশ</button>
+    <button data-tab="stock" onclick="switchTab('stock')"><span>💊</span>স্টক</button>
+    <button data-tab="more" onclick="switchTab('more')"><span>☰</span>আরও</button>
   </nav>
 
-  <!-- Generic Modal -->
   <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
     <div class="modal" id="modalBody"></div>
   </div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    // ====== এখানে আপনার Google Apps Script Web App URL বসান ======
     const API_URL = 'https://script.google.com/macros/s/AKfycbzrY_os5448SSOAaE1s7rE-PcB-1w_C2MXAf93IAYVIGxwbKWLYaXPqN_YxMsJeuEhL/exec';
-    // ===============================================================
+    const CACHE_KEY = 'nmh_tali_cache_v1';
 
     let db = {
       customers: [], tx: [], cash: [], stock: [], notes: [], payreq: [],
       settings: { shopName: 'নাজমুল মেডিকেল হল', pin: '1234' }
     };
     let selectedCustomerId = null;
+    let pendingQueue = 0;
 
     const money = n => '৳' + Number(n || 0).toLocaleString('en-IN');
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const nowStr = () => new Date().toLocaleString('en-GB');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.style.display = 'none', 2000);
+    }
 
     function setStatus(msg) { document.getElementById('syncStatus').textContent = msg; }
+    function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch (e) {} }
 
     function switchTab(name) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
-      document.querySelectorAll('.bottom-nav button').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === name);
-      });
+      document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function openModal(html) {
@@ -254,50 +267,53 @@
     }
     function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
 
-    async function apiPost(payload) {
-      if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
-        alert('অনুগ্রহ করে index.html-এ আপনার Google Apps Script Web App URL বসান।');
-        return { ok: false };
+    async function syncPost(payload, onFailRollback) {
+      pendingQueue++;
+      setStatus(`সিঙ্ক হচ্ছে (${pendingQueue})...`);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        pendingQueue = Math.max(0, pendingQueue - 1);
+        if (!json.ok) {
+          if (onFailRollback) onFailRollback();
+          showToast('সিঙ্ক ব্যর্থ: ' + (json.error || ''));
+        } else {
+          setStatus(pendingQueue ? `সিঙ্ক হচ্ছে (${pendingQueue})...` : 'Sheet সিঙ্কড');
+        }
+      } catch (e) {
+        pendingQueue = Math.max(0, pendingQueue - 1);
+        setStatus('অফলাইন (ক্যাশে সেভড)');
+        showToast('নেটওয়ার্ক সমস্যা, পরে সিঙ্ক করুন');
       }
-      setStatus('সিঙ্ক হচ্ছে...');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json.ok) await loadData();
-      else alert('ত্রুটি: ' + (json.error || 'অজানা সমস্যা'));
-      return json;
     }
 
-    async function loadData() {
-      if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
-        setStatus('ডেমো মোড (API_URL বসান)');
-        renderAll();
-        return;
-      }
+    async function loadData(showMsg = false) {
       try {
-        setStatus('লোড হচ্ছে...');
-        const res = await fetch(API_URL + '?action=all');
+        setStatus('সিঙ্ক হচ্ছে...');
+        const res = await fetch(API_URL + '?action=all&_=' + Date.now());
         const json = await res.json();
         if (json.ok) {
           db = json;
-          setStatus('Google Sheet সিঙ্কড');
+          saveCache();
           renderAll();
+          setStatus('Sheet সিঙ্কড');
+          if (showMsg) showToast('আপডেট হয়েছে');
         }
       } catch (e) {
-        setStatus('অফলাইন / লোড হয়নি');
+        setStatus('অফলাইন মোড');
+        if (showMsg) showToast('ইন্টারনেট নেই');
       }
     }
 
     function unlockApp() {
       const entered = document.getElementById('pinInput').value.trim();
       const realPin = String((db.settings && db.settings.pin) || '1234');
-      if (entered === realPin) {
-        document.getElementById('lockScreen').style.display = 'none';
-      } else {
-        document.getElementById('pinError').textContent = 'ভুল PIN! আবার চেষ্টা করুন।';
-      }
+      if (entered === realPin) document.getElementById('lockScreen').style.display = 'none';
+      else document.getElementById('pinError').textContent = 'ভুল PIN!';
     }
 
     function custBalance(cid) {
@@ -306,12 +322,8 @@
     }
 
     function renderAll() {
-      document.getElementById('shopTitle').textContent = db.settings.shopName || 'নাজমুল মেডিকেল হল';
-      renderHome();
-      renderKhata();
-      renderCash();
-      renderStock();
-      renderMore();
+      document.getElementById('shopTitle').textContent = (db.settings && db.settings.shopName) || 'নাজমুল মেডিকেল হল';
+      renderHome(); renderKhata(); renderCash(); renderStock(); renderMore();
     }
 
     function renderHome() {
@@ -328,21 +340,21 @@
       document.getElementById('sumExpense').textContent = money(exp);
       document.getElementById('sumCash').textContent = money(sale - exp);
 
-      const recent = [...db.tx].slice(-6).reverse();
+      const recent = [...db.tx].slice(-5).reverse();
       document.getElementById('recentTx').innerHTML = recent.length ? recent.map(t => {
         const c = db.customers.find(x => String(x.id) === String(t.customerId));
         return `<div class="list-item">
-          <div><strong>${esc(c ? c.name : 'অজানা')}</strong><br><small style="color:var(--muted)">${esc(t.note)} • ${esc(t.date)}</small></div>
+          <div><strong>${esc(c ? c.name : 'অজানা')}</strong><br><small style="color:var(--muted)">${esc(t.note || '')} • ${esc(t.date || '')}</small></div>
           <strong class="${t.txType === 'due' ? 'due' : 'paid'}">${t.txType === 'due' ? '+' : '-'}${money(t.amount)}</strong>
         </div>`;
-      }).join('') : '<small style="color:var(--muted)">এখনো কোনো লেনদেন নেই।</small>';
+      }).join('') : '<small style="color:var(--muted)">কোনো লেনদেন নেই।</small>';
     }
 
     function renderKhata() {
       const q = (document.getElementById('custSearch').value || '').toLowerCase();
       const filter = document.getElementById('custFilter').value;
       const list = db.customers.filter(c => {
-        const matchQ = String(c.name).toLowerCase().includes(q) || String(c.phone).includes(q);
+        const matchQ = String(c.name).toLowerCase().includes(q) || String(c.phone || '').includes(q);
         const b = custBalance(c.id);
         const matchF = filter === 'all' || (filter === 'due' ? b > 0 : c.type === filter);
         return matchQ && matchF;
@@ -351,17 +363,20 @@
         const b = custBalance(c.id);
         return `<div class="list-item" style="cursor:pointer;" onclick="selectCustomer('${c.id}')">
           <div><strong>${esc(c.name)}</strong> <span class="tag">${c.type === 'supplier' ? 'সাপ্লায়ার' : 'কাস্টমার'}</span><br><small style="color:var(--muted)">${esc(c.phone || 'নম্বর নেই')}</small></div>
-          <strong class="${b >= 0 ? 'due' : 'paid'}">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
+          <div style="text-align:right;">
+            <strong class="${b >= 0 ? 'due' : 'paid'}">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong><br>
+            <button class="danger" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','due')">+ বাকি</button>
+            <button class="success" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','paid')">+ জমা</button>
+          </div>
         </div>`;
       }).join('') : '<small style="color:var(--muted)">কোনো হিসাব পাওয়া যায়নি।</small>';
-
       if (selectedCustomerId) renderCustomerDetail(selectedCustomerId);
     }
 
     function selectCustomer(id) {
       selectedCustomerId = id;
       renderCustomerDetail(id);
-      document.getElementById('khataDetail').scrollIntoView({ behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderCustomerDetail(id) {
@@ -369,72 +384,66 @@
       const box = document.getElementById('khataDetail');
       if (!c) { box.style.display = 'none'; return; }
       const b = custBalance(c.id);
-      const txs = db.tx.filter(t => String(t.customerId) === String(id)).reverse();
+      const txs = db.tx.filter(t => String(t.customerId) === String(id)).slice().reverse();
       const cleanPhone = String(c.phone || '').replace(/\D/g, '');
-      const waMsg = encodeURIComponent(`আসসালামু আলাইকুম ${c.name}, ${db.settings.shopName || 'নাজমুল মেডিকেল হল'}-এ আপনার বর্তমান বাকি ${b} টাকা। সুবিধামতো পরিশোধ করার অনুরোধ রইল।`);
+      const waMsg = encodeURIComponent(`আসসালামু আলাইকুম ${c.name}, ${db.settings.shopName || 'নাজমুল মেডিকেল হল'}-এ আপনার বর্তমান বাকি ${b} টাকা।`);
 
       box.style.display = 'block';
       box.innerHTML = `
         <div class="row" style="justify-content:space-between;">
-          <div><h3 style="margin:0;">${esc(c.name)}</h3><small style="color:var(--muted)">${esc(c.phone)} ${esc(c.address)}</small></div>
+          <div><h3 style="margin:0;">${esc(c.name)}</h3><small style="color:var(--muted)">${esc(c.phone || '')} ${esc(c.address || '')}</small></div>
           <strong class="${b >= 0 ? 'due' : 'paid'}" style="font-size:18px;">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
         </div>
-        <div class="row no-print">
+        <div class="quick-grid no-print" style="margin-bottom:8px;">
           <button class="danger" onclick="openTxModal('${c.id}','due')">- বাকি দিলাম</button>
           <button class="success" onclick="openTxModal('${c.id}','paid')">+ টাকা পেলাম</button>
-          ${cleanPhone ? `<a href="tel:${cleanPhone}"><button class="secondary" type="button">📞 কল</button></a>` : ''}
-          ${cleanPhone ? `<a target="_blank" href="https://wa.me/88${cleanPhone.replace(/^88/,'')}?text=${waMsg}"><button class="outline" type="button">WhatsApp তাগাদা</button></a>` : ''}
-          ${cleanPhone ? `<a href="sms:${cleanPhone}?body=${waMsg}"><button class="outline" type="button">SMS তাগাদা</button></a>` : ''}
-          <button class="secondary" onclick="if(confirm('হিসাবটি মুছবেন?')) apiPost({action:'deleteCustomer', id:'${c.id}'})">ডিলিট</button>
         </div>
-        <div>
-          ${txs.length ? txs.map(t => `<div class="list-item">
-            <div><strong>${t.txType === 'due' ? 'বাকি দিলাম' : 'টাকা পেলাম'}</strong><br><small style="color:var(--muted)">${esc(t.note)} • ${esc(t.date)}</small></div>
-            <div><strong class="${t.txType === 'due' ? 'due' : 'paid'}">${money(t.amount)}</strong>
-            <button class="secondary no-print" style="padding:2px 6px;font-size:11px;margin-left:6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteTx',id:'${t.id}'})">×</button></div>
-          </div>`).join('') : '<small style="color:var(--muted)">কোনো লেনদেন নেই।</small>'}
-        </div>`;
+        <div class="row no-print">
+          ${cleanPhone ? `<a href="tel:${cleanPhone}"><button class="secondary" type="button" style="min-height:36px;padding:6px 10px;font-size:13px;">📞 কল</button></a>` : ''}
+          ${cleanPhone ? `<a target="_blank" href="https://wa.me/88${cleanPhone.replace(/^88/,'')}?text=${waMsg}"><button class="outline" type="button" style="min-height:36px;padding:6px 10px;font-size:13px;">WhatsApp</button></a>` : ''}
+          <button class="secondary" style="min-height:36px;padding:6px 10px;font-size:13px;" onclick="deleteCustomer('${c.id}')">ডিলিট</button>
+          <button class="outline" style="min-height:36px;padding:6px 10px;font-size:13px;" onclick="selectedCustomerId=null;renderKhata()">বন্ধ</button>
+        </div>
+        ${txs.length ? txs.map(t => `<div class="list-item">
+          <div><strong>${t.txType === 'due' ? 'বাকি' : 'জমা'}</strong><br><small style="color:var(--muted)">${esc(t.note || '')} • ${esc(t.date || '')}</small></div>
+          <div><strong class="${t.txType === 'due' ? 'due' : 'paid'}">${money(t.amount)}</strong>
+          <button class="secondary no-print" style="min-height:30px;padding:2px 8px;font-size:12px;margin-left:6px;" onclick="deleteTx('${t.id}')">×</button></div>
+        </div>`).join('') : '<small style="color:var(--muted)">লেনদেন নেই।</small>'}`;
     }
 
     function renderCash() {
-      const items = [...db.cash].reverse();
+      const items = db.cash.slice().reverse();
       document.getElementById('cashList').innerHTML = items.length ? items.map(x => `<div class="list-item">
-        <div><strong>${esc(x.title)}</strong> <span class="tag">${x.entryType === 'sale' ? 'বিক্রি' : 'খরচ'}</span><br><small style="color:var(--muted)">${esc(x.note)} • ${esc(x.date)}</small></div>
+        <div><strong>${esc(x.title)}</strong> <span class="tag">${x.entryType === 'sale' ? 'বিক্রি' : 'খরচ'}</span><br><small style="color:var(--muted)">${esc(x.note || '')} • ${esc(x.date || '')}</small></div>
         <div><strong class="${x.entryType === 'sale' ? 'paid' : 'due'}">${money(x.amount)}</strong>
-        <button class="secondary no-print" style="padding:2px 6px;font-size:11px;margin-left:6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteCash',id:'${x.id}'})">×</button></div>
-      </div>`).join('') : '<small style="color:var(--muted)">কোনো ক্যাশবক্স এন্ট্রি নেই।</small>';
+        <button class="secondary no-print" style="min-height:30px;padding:2px 8px;font-size:12px;margin-left:6px;" onclick="deleteCash('${x.id}')">×</button></div>
+      </div>`).join('') : '<small style="color:var(--muted)">এন্ট্রি নেই।</small>';
     }
 
     function renderStock() {
       const q = (document.getElementById('stockSearch').value || '').toLowerCase();
       const items = db.stock.filter(s => String(s.name).toLowerCase().includes(q));
       document.getElementById('stockList').innerHTML = items.length ? items.map(s => `<div class="list-item">
-        <div><strong>${esc(s.name)}</strong><br><small style="color:var(--muted)">ক্রয়: ${money(s.buyPrice)} | বিক্রয়: ${money(s.sellPrice)}</small></div>
-        <div class="row" style="margin:0;">
+        <div><strong>${esc(s.name)}</strong><br><small style="color:var(--muted)">ক্রয় ${money(s.buyPrice)} | বিক্রয় ${money(s.sellPrice)}</small></div>
+        <div class="row" style="margin:0;gap:4px;">
           <strong>${s.qty} ${esc(s.unit)}</strong>
-          <button class="outline no-print" style="padding:4px 8px;" onclick="apiPost({action:'updateStockQty',id:'${s.id}',qty:${Number(s.qty)+1}})">+</button>
-          <button class="outline no-print" style="padding:4px 8px;" onclick="apiPost({action:'updateStockQty',id:'${s.id}',qty:${Math.max(0,Number(s.qty)-1)}})">-</button>
-          <button class="secondary no-print" style="padding:4px 8px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteStock',id:'${s.id}'})">×</button>
+          <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',1)">+</button>
+          <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',-1)">-</button>
         </div>
-      </div>`).join('') : '<small style="color:var(--muted)">স্টকে কোনো পণ্য নেই।</small>';
+      </div>`).join('') : '<small style="color:var(--muted)">স্টক খালি।</small>';
     }
 
     function renderMore() {
       const s = db.settings || {};
-      document.getElementById('payInfo').innerHTML = `
-        <div><strong>bKash:</strong> ${esc(s.bkash || 'সেট করা হয়নি')} | <strong>Nagad:</strong> ${esc(s.nagad || 'সেট করা হয়নি')}</div>
-        ${s.qrUrl ? `<img src="${esc(s.qrUrl)}" style="max-width:160px;margin-top:8px;border-radius:8px;border:1px solid var(--border);" />` : ''}`;
-
-      document.getElementById('payReqList').innerHTML = [...db.payreq].reverse().map(p => `<div class="list-item">
-        <div><strong>${esc(p.customerName)}</strong> (${esc(p.method)}) — ${money(p.amount)}<br><small style="color:var(--muted)">TrxID: ${esc(p.trxId)} • ${esc(p.status)}</small></div>
-        ${p.status === 'Pending' ? `<button class="success no-print" onclick="apiPost({action:'updatePayReqStatus',id:'${p.id}',status:'Approved'})">Approve</button>` : '<span class="tag">Approved</span>'}
-      </div>`).join('') || '<small style="color:var(--muted)">কোনো পেমেন্ট রিকোয়েস্ট নেই।</small>';
-
-      document.getElementById('notesList').innerHTML = [...db.notes].reverse().map(n => `<div class="list-item">
-        <div><strong>${esc(n.title)}</strong><br><small>${esc(n.body)}</small><br><small style="color:var(--muted)">${esc(n.date)}</small></div>
-        <button class="secondary no-print" style="padding:2px 6px;" onclick="if(confirm('মুছবেন?')) apiPost({action:'deleteNote',id:'${n.id}'})">×</button>
-      </div>`).join('') || '<small style="color:var(--muted)">কোনো নোট নেই।</small>';
-
+      document.getElementById('payInfo').innerHTML = `<div><strong>bKash:</strong> ${esc(s.bkash || '-')} | <strong>Nagad:</strong> ${esc(s.nagad || '-')}</div>`;
+      document.getElementById('payReqList').innerHTML = db.payreq.slice().reverse().map(p => `<div class="list-item">
+        <div><strong>${esc(p.customerName)}</strong> (${esc(p.method)}) — ${money(p.amount)}<br><small style="color:var(--muted)">TrxID: ${esc(p.trxId)}</small></div>
+        <span class="tag">${esc(p.status)}</span>
+      </div>`).join('') || '';
+      document.getElementById('notesList').innerHTML = db.notes.slice().reverse().map(n => `<div class="list-item">
+        <div><strong>${esc(n.title)}</strong><br><small>${esc(n.body)}</small></div>
+        <button class="secondary" style="min-height:32px;padding:2px 8px;" onclick="deleteNote('${n.id}')">×</button>
+      </div>`).join('') || '';
       document.getElementById('setShopName').value = s.shopName || 'নাজমুল মেডিকেল হল';
       document.getElementById('setPhone').value = s.shopPhone || '';
       document.getElementById('setPin').value = s.pin || '1234';
@@ -444,104 +453,155 @@
       document.getElementById('setAddress').value = s.shopAddress || '';
     }
 
-    // Modals
     function openCustomerModal() {
-      openModal(`<h3>নতুন হিসাব যোগ করুন</h3>
-        <div class="row"><input id="mCName" placeholder="নাম *" /></div>
-        <div class="row"><input id="mCPhone" placeholder="মোবাইল নম্বর" /></div>
-        <div class="row"><select id="mCType"><option value="customer">কাস্টমার</option><option value="supplier">সাপ্লায়ার</option></select></div>
-        <div class="row"><input id="mCAddr" placeholder="ঠিকানা" /></div>
-        <div class="row"><button onclick="saveCustomer()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      openModal(`<h3 style="margin-top:0;">নতুন হিসাব</h3>
+        <input id="mCName" placeholder="নাম *" style="margin-bottom:8px;" />
+        <input id="mCPhone" inputmode="tel" placeholder="মোবাইল নম্বর" style="margin-bottom:8px;" />
+        <select id="mCType" style="margin-bottom:8px;"><option value="customer">কাস্টমার</option><option value="supplier">সাপ্লায়ার</option></select>
+        <input id="mCAddr" placeholder="ঠিকানা" style="margin-bottom:10px;" />
+        <div class="quick-grid"><button onclick="saveCustomer()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      setTimeout(() => document.getElementById('mCName').focus(), 50);
     }
-    async function saveCustomer() {
+    function saveCustomer() {
       const name = document.getElementById('mCName').value.trim();
-      if (!name) return alert('নাম লিখুন');
-      await apiPost({ action:'addCustomer', name, phone: mCPhone.value, type: mCType.value, address: mCAddr.value });
-      closeModal();
+      if (!name) return showToast('নাম লিখুন');
+      const item = { id: 'C' + Date.now(), name, phone: mCPhone.value.trim(), type: mCType.value, address: mCAddr.value.trim(), createdAt: nowStr() };
+      const prev = db.customers.slice();
+      db.customers.push(item);
+      saveCache(); renderAll(); closeModal(); showToast('হিসাব যোগ হয়েছে');
+      syncPost({ action: 'addCustomer', ...item }, () => { db.customers = prev; saveCache(); renderAll(); });
     }
 
     function openTxModal(cid, txType) {
-      openModal(`<h3>${txType === 'due' ? 'বাকি দিলাম (পাবো)' : 'টাকা পেলাম (জমা)'}</h3>
-        <div class="row"><input id="mTxAmt" type="number" placeholder="টাকার পরিমাণ *" /></div>
-        <div class="row"><input id="mTxNote" placeholder="বিবরণ / ওষুধের নাম" /></div>
-        <div class="row"><button onclick="saveTx('${cid}','${txType}')">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      const c = db.customers.find(x => String(x.id) === String(cid));
+      openModal(`<h3 style="margin-top:0;">${esc(c ? c.name : '')} — ${txType === 'due' ? 'বাকি দিলাম' : 'টাকা পেলাম'}</h3>
+        <div class="chips">
+          ${[50,100,200,500,1000].map(v => `<button type="button" class="chip" onclick="document.getElementById('mTxAmt').value=${v}">+৳${v}</button>`).join('')}
+        </div>
+        <input id="mTxAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ *" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') saveTx('${cid}','${txType}')" />
+        <input id="mTxNote" placeholder="বিবরণ / ওষুধের নাম" style="margin-bottom:10px;" onkeydown="if(event.key==='Enter') saveTx('${cid}','${txType}')" />
+        <div class="quick-grid"><button class="${txType==='due'?'danger':'success'}" onclick="saveTx('${cid}','${txType}')">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      setTimeout(() => document.getElementById('mTxAmt').focus(), 50);
     }
-    async function saveTx(cid, txType) {
+    function saveTx(cid, txType) {
       const amount = Number(document.getElementById('mTxAmt').value);
-      if (!amount || amount <= 0) return alert('সঠিক টাকা লিখুন');
-      await apiPost({ action:'addTx', customerId: cid, txType, amount, note: mTxNote.value });
-      closeModal();
+      if (!amount || amount <= 0) return showToast('সঠিক টাকা লিখুন');
+      const item = { id: 'T' + Date.now(), customerId: cid, txType, amount, note: mTxNote.value.trim(), date: nowStr() };
+      const prev = db.tx.slice();
+      db.tx.push(item);
+      saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
+      syncPost({ action: 'addTx', ...item }, () => { db.tx = prev; saveCache(); renderAll(); });
     }
 
     function openCashModal(entryType) {
-      openModal(`<h3>${entryType === 'sale' ? 'নগদ বিক্রি' : 'খরচ / ক্রয়'}</h3>
-        <div class="row"><input id="mCaTitle" placeholder="শিরোনাম *" /></div>
-        <div class="row"><input id="mCaAmt" type="number" placeholder="টাকার পরিমাণ *" /></div>
-        <div class="row"><input id="mCaNote" placeholder="নোট" /></div>
-        <div class="row"><button onclick="saveCash('${entryType}')">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      openModal(`<h3 style="margin-top:0;">${entryType === 'sale' ? 'নগদ বিক্রি' : 'খরচ / ক্রয়'}</h3>
+        <input id="mCaTitle" placeholder="শিরোনাম *" style="margin-bottom:8px;" />
+        <input id="mCaAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ *" style="margin-bottom:8px;" />
+        <input id="mCaNote" placeholder="নোট" style="margin-bottom:10px;" />
+        <div class="quick-grid"><button class="${entryType==='sale'?'success':'danger'}" onclick="saveCash('${entryType}')">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      setTimeout(() => document.getElementById('mCaTitle').focus(), 50);
     }
-    async function saveCash(entryType) {
+    function saveCash(entryType) {
       const amount = Number(document.getElementById('mCaAmt').value);
-      if (!mCaTitle.value.trim() || !amount) return alert('তথ্য দিন');
-      await apiPost({ action:'addCash', entryType, title: mCaTitle.value, amount, note: mCaNote.value });
-      closeModal();
+      if (!mCaTitle.value.trim() || !amount) return showToast('তথ্য দিন');
+      const item = { id: 'K' + Date.now(), entryType, title: mCaTitle.value.trim(), amount, note: mCaNote.value.trim(), date: nowStr() };
+      const prev = db.cash.slice();
+      db.cash.push(item);
+      saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
+      syncPost({ action: 'addCash', ...item }, () => { db.cash = prev; saveCache(); renderAll(); });
     }
 
     function openStockModal() {
-      openModal(`<h3>নতুন ওষুধ / পণ্য</h3>
-        <div class="row"><input id="mStName" placeholder="পণ্যের নাম *" /></div>
-        <div class="row"><input id="mStBuy" type="number" placeholder="ক্রয়মূল্য" /><input id="mStSell" type="number" placeholder="বিক্রয়মূল্য" /></div>
-        <div class="row"><input id="mStQty" type="number" placeholder="পরিমাণ" /><input id="mStUnit" value="পিস" placeholder="একক" /></div>
-        <div class="row"><button onclick="saveStock()">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      openModal(`<h3 style="margin-top:0;">নতুন পণ্য</h3>
+        <input id="mStName" placeholder="নাম *" style="margin-bottom:8px;" />
+        <div class="row"><input id="mStBuy" type="number" inputmode="numeric" placeholder="ক্রয়" /><input id="mStSell" type="number" inputmode="numeric" placeholder="বিক্রয়" /></div>
+        <div class="row"><input id="mStQty" type="number" inputmode="numeric" placeholder="পরিমাণ" /><input id="mStUnit" value="পিস" /></div>
+        <div class="quick-grid" style="margin-top:8px;"><button onclick="saveStock()">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
     }
-    async function saveStock() {
-      if (!mStName.value.trim()) return alert('নাম দিন');
-      await apiPost({ action:'addStock', name: mStName.value, buyPrice: mStBuy.value, sellPrice: mStSell.value, qty: mStQty.value, unit: mStUnit.value });
-      closeModal();
+    function saveStock() {
+      if (!mStName.value.trim()) return showToast('নাম দিন');
+      const item = { id: 'S' + Date.now(), name: mStName.value.trim(), buyPrice: Number(mStBuy.value||0), sellPrice: Number(mStSell.value||0), qty: Number(mStQty.value||0), unit: mStUnit.value||'পিস', updatedAt: nowStr() };
+      db.stock.push(item); saveCache(); renderStock(); closeModal();
+      syncPost({ action: 'addStock', ...item });
+    }
+    function changeStock(id, delta) {
+      const s = db.stock.find(x => String(x.id) === String(id));
+      if (!s) return;
+      s.qty = Math.max(0, Number(s.qty) + delta);
+      saveCache(); renderStock();
+      syncPost({ action: 'updateStockQty', id, qty: s.qty });
+    }
+
+    function deleteCustomer(id) {
+      if (!confirm('মুছবেন?')) return;
+      db.customers = db.customers.filter(x => String(x.id) !== String(id));
+      if (selectedCustomerId === id) selectedCustomerId = null;
+      saveCache(); renderAll();
+      syncPost({ action: 'deleteCustomer', id });
+    }
+    function deleteTx(id) {
+      db.tx = db.tx.filter(x => String(x.id) !== String(id));
+      saveCache(); renderAll();
+      syncPost({ action: 'deleteTx', id });
+    }
+    function deleteCash(id) {
+      db.cash = db.cash.filter(x => String(x.id) !== String(id));
+      saveCache(); renderAll();
+      syncPost({ action: 'deleteCash', id });
+    }
+    function deleteNote(id) {
+      db.notes = db.notes.filter(x => String(x.id) !== String(id));
+      saveCache(); renderMore();
+      syncPost({ action: 'deleteNote', id });
     }
 
     function openNoteModal() {
-      openModal(`<h3>নতুন নোট</h3>
-        <div class="row"><input id="mNTitle" placeholder="শিরোনাম *" /></div>
-        <div class="row"><textarea id="mNBody" rows="3" placeholder="নোট লিখুন..."></textarea></div>
-        <div class="row"><button onclick="saveNote()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      openModal(`<h3 style="margin-top:0;">নতুন নোট</h3>
+        <input id="mNTitle" placeholder="শিরোনাম *" style="margin-bottom:8px;" />
+        <textarea id="mNBody" rows="3" placeholder="নোট..." style="margin-bottom:10px;"></textarea>
+        <div class="quick-grid"><button onclick="saveNote()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
     }
-    async function saveNote() {
-      if (!mNTitle.value.trim()) return alert('শিরোনাম দিন');
-      await apiPost({ action:'addNote', title: mNTitle.value, body: mNBody.value });
-      closeModal();
+    function saveNote() {
+      if (!mNTitle.value.trim()) return showToast('শিরোনাম দিন');
+      const item = { id: 'N' + Date.now(), title: mNTitle.value.trim(), body: mNBody.value.trim(), date: nowStr() };
+      db.notes.push(item); saveCache(); renderMore(); closeModal();
+      syncPost({ action: 'addNote', ...item });
     }
 
     function openPayReqModal() {
-      openModal(`<h3>পেমেন্ট রিকোয়েস্ট (TrxID)</h3>
-        <div class="row"><input id="mPName" placeholder="কাস্টমারের নাম *" /></div>
-        <div class="row"><input id="mPPhone" placeholder="মোবাইল নম্বর" /></div>
-        <div class="row"><select id="mPMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select><input id="mPAmt" type="number" placeholder="টাকা" /></div>
-        <div class="row"><input id="mPTrx" placeholder="Transaction ID (TrxID) *" /></div>
-        <div class="row"><button onclick="savePayReq()">সাবমিট</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
+      openModal(`<h3 style="margin-top:0;">পেমেন্ট রিকোয়েস্ট</h3>
+        <input id="mPName" placeholder="নাম *" style="margin-bottom:8px;" />
+        <input id="mPPhone" inputmode="tel" placeholder="মোবাইল" style="margin-bottom:8px;" />
+        <div class="row"><select id="mPMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select><input id="mPAmt" type="number" inputmode="numeric" placeholder="টাকা" /></div>
+        <input id="mPTrx" placeholder="TrxID *" style="margin:8px 0 10px;" />
+        <div class="quick-grid"><button onclick="savePayReq()">সাবমিট</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
     }
-    async function savePayReq() {
-      if (!mPName.value.trim() || !mPTrx.value.trim()) return alert('নাম ও TrxID দিন');
-      await apiPost({ action:'addPayReq', customerName: mPName.value, phone: mPPhone.value, method: mPMethod.value, amount: mPAmt.value, trxId: mPTrx.value });
-      closeModal();
-    }
-
-    async function saveSettings() {
-      await apiPost({
-        action: 'saveSettings',
-        settings: {
-          shopName: setShopName.value,
-          shopPhone: setPhone.value,
-          pin: setPin.value || '1234',
-          bkash: setBkash.value,
-          nagad: setNagad.value,
-          qrUrl: setQrUrl.value,
-          shopAddress: setAddress.value
-        }
-      });
+    function savePayReq() {
+      if (!mPName.value.trim() || !mPTrx.value.trim()) return showToast('নাম ও TrxID দিন');
+      const item = { id: 'P' + Date.now(), customerName: mPName.value.trim(), phone: mPPhone.value.trim(), method: mPMethod.value, amount: Number(mPAmt.value||0), trxId: mPTrx.value.trim(), status: 'Pending', date: nowStr() };
+      db.payreq.push(item); saveCache(); renderMore(); closeModal();
+      syncPost({ action: 'addPayReq', ...item });
     }
 
-    loadData();
+    function saveSettings() {
+      const settings = {
+        shopName: setShopName.value.trim() || 'নাজমুল মেডিকেল হল',
+        shopPhone: setPhone.value.trim(),
+        pin: setPin.value.trim() || '1234',
+        bkash: setBkash.value.trim(),
+        nagad: setNagad.value.trim(),
+        qrUrl: setQrUrl.value.trim(),
+        shopAddress: setAddress.value.trim()
+      };
+      db.settings = settings; saveCache(); renderAll(); showToast('সেটিংস সেভ হয়েছে');
+      syncPost({ action: 'saveSettings', settings });
+    }
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && cached.customers) { db = cached; renderAll(); }
+    } catch (e) {}
+    loadData(false);
   </script>
 </body>
 </html>
