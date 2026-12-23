@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
   <title>নাজমুল মেডিকেল হল — ডিজিটাল টালিখাতা</title>
   <style>
@@ -16,79 +16,203 @@
       --border: #e2e8f0;
       --danger: #dc2626;
       --success: #16a34a;
-      --warn: #d97706;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      padding: 0 0 calc(78px + env(safe-area-inset-bottom)) 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
     header {
-      background: var(--primary); color: #fff; padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(15,23,42,.12);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 100%;
     }
-    header h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    header > div:first-child { min-width: 0; flex: 1; }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .status-bar { font-size: 11px; color: #ccfbf1; display: block; margin-top: 2px; }
-    .container { max-width: 720px; margin: 10px auto; padding: 0 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    @media (max-width: 480px) { .grid-3 { grid-template-columns: 1fr 1fr; } .grid-3 .span-mob { grid-column: span 2; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 8px auto;
+      padding: 0 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .grid-3 .span-mob { grid-column: span 2; }
+    @media (min-width: 640px) {
+      .container { max-width: 720px; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-3 .span-mob { grid-column: auto; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      width: 100%;
+      overflow: hidden;
+    }
     .stat small { color: var(--muted); display: block; font-size: 11px; }
-    .stat strong { font-size: 18px; display: block; margin-top: 2px; }
+    .stat strong { font-size: 16px; display: block; margin-top: 2px; overflow-wrap: anywhere; }
     .due { color: var(--danger); }
     .paid { color: var(--success); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; width: 100%; }
     .row:last-child { margin-bottom: 0; }
     input, select, textarea, button {
-      min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 15px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      max-width: 100%;
     }
-    input, select, textarea { background: #fff; flex: 1; min-width: 0; width: 100%; }
-    .row > input, .row > select { width: auto; min-width: 120px; }
-    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    input, select, textarea { background: #fff; width: 100%; min-width: 0; flex: 1 1 100%; }
+    .row > input, .row > select { flex: 1 1 120px; width: auto; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
     button:active { transform: scale(.98); }
     button.danger { background: var(--danger); }
     button.success { background: var(--success); }
     button.secondary { background: #475569; }
     button.outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .list-item {
-      border-bottom: 1px solid var(--border); padding: 11px 2px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+    .list-item > div:first-child { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+    .list-item > div:last-child { flex-shrink: 0; text-align: right; }
     .list-item:last-child { border-bottom: none; }
+    a { max-width: 100%; text-decoration: none; }
     .tag { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #e2e8f0; color: #334155; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .chip { min-height: 36px; padding: 6px 10px; font-size: 13px; border-radius: 99px; background: #e2e8f0; color: #0f172a; }
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; z-index: 30;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 30;
       padding-bottom: env(safe-area-inset-bottom);
     }
     .bottom-nav button {
-      flex: 1; min-height: 54px; background: transparent; color: var(--muted); border-radius: 0;
-      padding: 6px 2px; font-size: 12px; font-weight: 600; border: none; flex-direction: column; gap: 2px;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 54px;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      flex-direction: column;
+      gap: 2px;
     }
     .bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
-    .tab { display: none; }
+    .tab { display: none; width: 100%; }
     .tab.active { display: block; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none;
-      align-items: flex-end; justify-content: center; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
     }
     @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
     .modal {
-      background: #fff; border-radius: 18px 18px 0 0; padding: 16px; width: 100%; max-width: 480px;
-      max-height: 88vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow: auto;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
     }
     @media (min-width: 640px) { .modal { border-radius: 14px; } }
     .lock-screen {
-      position: fixed; inset: 0; background: var(--primary); color: #fff; z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: var(--primary);
+      color: #fff;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .lock-box { background: #fff; color: var(--text); padding: 22px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; }
     .toast {
-      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 99px;
-      font-size: 13px; z-index: 90; display: none; white-space: nowrap;
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      z-index: 90;
+      display: none;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     @media print {
       header, .bottom-nav, .no-print, .toast { display: none !important; }
@@ -114,9 +238,9 @@
       <h1 id="shopTitle">নাজমুল মেডিকেল হল</h1>
       <small class="status-bar" id="syncStatus">ক্যাশ লোড হচ্ছে...</small>
     </div>
-    <div class="no-print" style="display:flex;gap:6px;">
-      <button class="secondary" onclick="loadData(true)" style="min-height:36px;padding:6px 10px;font-size:12px;">সিঙ্ক</button>
-      <button class="secondary" onclick="window.print()" style="min-height:36px;padding:6px 10px;font-size:12px;">প্রিন্ট</button>
+    <div class="no-print" style="display:flex;gap:4px;flex-shrink:0;">
+      <button class="secondary" onclick="loadData(true)" style="min-height:34px;padding:4px 8px;font-size:12px;">সিঙ্ক</button>
+      <button class="secondary" onclick="window.print()" style="min-height:34px;padding:4px 8px;font-size:12px;">প্রিন্ট</button>
     </div>
   </header>
 
@@ -150,7 +274,7 @@
       <div class="card no-print">
         <div class="row">
           <input id="custSearch" placeholder="নাম বা নম্বর খুঁজুন..." oninput="renderKhata()" />
-          <select id="custFilter" onchange="renderKhata()" style="max-width:130px;">
+          <select id="custFilter" onchange="renderKhata()" style="flex:0 0 105px;">
             <option value="all">সব</option>
             <option value="customer">কাস্টমার</option>
             <option value="supplier">সাপ্লায়ার</option>
@@ -175,7 +299,7 @@
       <div class="card no-print">
         <div class="row">
           <input id="stockSearch" placeholder="ওষুধ বা পণ্য খুঁজুন..." oninput="renderStock()" />
-          <button onclick="openStockModal()" style="min-width:96px;">+ পণ্য</button>
+          <button onclick="openStockModal()" style="flex:0 0 84px;">+ পণ্য</button>
         </div>
       </div>
       <div class="card" id="stockList"></div>
@@ -363,7 +487,7 @@
         const b = custBalance(c.id);
         return `<div class="list-item" style="cursor:pointer;" onclick="selectCustomer('${c.id}')">
           <div><strong>${esc(c.name)}</strong> <span class="tag">${c.type === 'supplier' ? 'সাপ্লায়ার' : 'কাস্টমার'}</span><br><small style="color:var(--muted)">${esc(c.phone || 'নম্বর নেই')}</small></div>
-          <div style="text-align:right;">
+          <div>
             <strong class="${b >= 0 ? 'due' : 'paid'}">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong><br>
             <button class="danger" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','due')">+ বাকি</button>
             <button class="success" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','paid')">+ জমা</button>
@@ -425,7 +549,7 @@
       const items = db.stock.filter(s => String(s.name).toLowerCase().includes(q));
       document.getElementById('stockList').innerHTML = items.length ? items.map(s => `<div class="list-item">
         <div><strong>${esc(s.name)}</strong><br><small style="color:var(--muted)">ক্রয় ${money(s.buyPrice)} | বিক্রয় ${money(s.sellPrice)}</small></div>
-        <div class="row" style="margin:0;gap:4px;">
+        <div class="row" style="margin:0;gap:4px;width:auto;">
           <strong>${s.qty} ${esc(s.unit)}</strong>
           <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',1)">+</button>
           <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',-1)">-</button>
