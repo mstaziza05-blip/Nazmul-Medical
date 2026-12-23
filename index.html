@@ -16,209 +16,63 @@
       --border: #e2e8f0;
       --danger: #dc2626;
       --success: #16a34a;
+      --warn: #d97706;
     }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html {
-      width: 100%;
-      overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-    body {
-      margin: 0;
-      padding: 0 0 calc(78px + env(safe-area-inset-bottom)) 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      width: 100%;
-    }
+    *, *::before, *::after { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0 0 calc(82px + env(safe-area-inset-bottom)) 0; width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: 14px; }
+    header { background: var(--primary); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; }
     header > div:first-child { min-width: 0; flex: 1; }
-    header h1 {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    header h1 { margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status-bar { font-size: 11px; color: #ccfbf1; display: block; margin-top: 2px; }
-    .container {
-      width: 100%;
-      max-width: 480px;
-      margin: 8px auto;
-      padding: 0 8px;
-    }
+    .container { width: 100%; max-width: 480px; margin: 8px auto; padding: 0 8px; }
+    @media (min-width: 640px) { .container { max-width: 720px; } }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
     .grid-3 .span-mob { grid-column: span 2; }
-    @media (min-width: 640px) {
-      .container { max-width: 720px; }
-      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .grid-3 .span-mob { grid-column: auto; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-      width: 100%;
-      overflow: hidden;
-    }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-3 .span-mob { grid-column: auto; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; width: 100%; overflow: hidden; }
     .stat small { color: var(--muted); display: block; font-size: 11px; }
     .stat strong { font-size: 16px; display: block; margin-top: 2px; overflow-wrap: anywhere; }
     .due { color: var(--danger); }
     .paid { color: var(--success); }
+    .warn { color: var(--warn); }
     .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; width: 100%; }
     .row:last-child { margin-bottom: 0; }
-    input, select, textarea, button {
-      min-height: 42px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 16px;
-      max-width: 100%;
-    }
+    input, select, textarea, button { min-height: 42px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; max-width: 100%; }
     input, select, textarea { background: #fff; width: 100%; min-width: 0; flex: 1 1 100%; }
     .row > input, .row > select { flex: 1 1 120px; width: auto; }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    button:active { transform: scale(.98); }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     button.danger { background: var(--danger); }
     button.success { background: var(--success); }
     button.secondary { background: #475569; }
+    button.warn { background: var(--warn); }
     button.outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
     .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .list-item {
-      border-bottom: 1px solid var(--border);
-      padding: 9px 2px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .list-item { border-bottom: 1px solid var(--border); padding: 9px 2px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .list-item > div:first-child { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
     .list-item > div:last-child { flex-shrink: 0; text-align: right; }
     .list-item:last-child { border-bottom: none; }
-    a { max-width: 100%; text-decoration: none; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); flex-shrink: 0; border: 1px solid var(--border); }
+    .avatar-lg { width: 58px; height: 58px; font-size: 20px; }
     .tag { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #e2e8f0; color: #334155; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .chip { min-height: 36px; padding: 6px 10px; font-size: 13px; border-radius: 99px; background: #e2e8f0; color: #0f172a; }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .bottom-nav button {
-      flex: 1 1 0;
-      min-width: 0;
-      min-height: 54px;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 0;
-      padding: 6px 2px;
-      font-size: 11px;
-      font-weight: 600;
-      border: none;
-      flex-direction: column;
-      gap: 2px;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
+    .bottom-nav button { flex: 1 1 0; min-width: 0; min-height: 54px; background: transparent; color: var(--muted); border-radius: 0; padding: 6px 2px; font-size: 11px; font-weight: 600; border: none; flex-direction: column; gap: 2px; }
     .bottom-nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
     .tab { display: none; width: 100%; }
     .tab.active { display: block; }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,.55);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
-    .modal {
-      background: #fff;
-      border-radius: 18px 18px 0 0;
-      padding: 16px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 88vh;
-      overflow: auto;
-      padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    }
+    .modal { background: #fff; border-radius: 18px 18px 0 0; padding: 16px; width: 100%; max-width: 480px; max-height: 88vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
     @media (min-width: 640px) { .modal { border-radius: 14px; } }
-    .lock-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--primary);
-      color: #fff;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+    .lock-screen { position: fixed; inset: 0; background: var(--primary); color: #fff; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .lock-box { background: #fff; color: var(--text); padding: 22px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 76px;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-size: 13px;
-      z-index: 90;
-      display: none;
-      max-width: calc(100vw - 24px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    @media print {
-      header, .bottom-nav, .no-print, .toast { display: none !important; }
-      body { background: #fff; padding-bottom: 0; }
-      .card { border: none; }
-    }
+    .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 99px; font-size: 13px; z-index: 90; display: none; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); display: none; }
+    a { text-decoration: none; max-width: 100%; }
+    @media print { header, .bottom-nav, .no-print, .toast { display: none !important; } body { background: #fff; padding-bottom: 0; } .card { border: none; } }
   </style>
 </head>
 <body>
@@ -245,9 +99,10 @@
   </header>
 
   <div class="container">
+    <!-- HOME -->
     <section id="tab-home" class="tab active">
       <div class="grid-3">
-        <div class="card stat"><small>মোট পাবো</small><strong class="due" id="sumDue">৳0</strong></div>
+        <div class="card stat"><small>মোট পাবো (বাকি)</small><strong class="due" id="sumDue">৳0</strong></div>
         <div class="card stat"><small>মোট দেবো</small><strong class="paid" id="sumCredit">৳0</strong></div>
         <div class="card stat span-mob"><small>ক্যাশ ব্যালেন্স</small><strong id="sumCash">৳0</strong></div>
       </div>
@@ -270,6 +125,7 @@
       </div>
     </section>
 
+    <!-- KHATA -->
     <section id="tab-khata" class="tab">
       <div class="card no-print">
         <div class="row">
@@ -281,12 +137,16 @@
             <option value="due">বাকি</option>
           </select>
         </div>
-        <button onclick="openCustomerModal()" style="width:100%;">+ নতুন হিসাব যোগ করুন</button>
+        <div class="quick-grid">
+          <button onclick="openCustomerModal()">+ নতুন হিসাব (ছবিসহ)</button>
+          <button class="outline" onclick="exportStatementCSV()">CSV রিপোর্ট</button>
+        </div>
       </div>
       <div id="khataDetail" class="card" style="display:none;"></div>
       <div id="khataList" class="card"></div>
     </section>
 
+    <!-- CASHBOOK -->
     <section id="tab-cash" class="tab">
       <div class="card no-print quick-grid">
         <button class="success" onclick="openCashModal('sale')">+ নগদ বিক্রি</button>
@@ -295,6 +155,7 @@
       <div class="card" id="cashList"></div>
     </section>
 
+    <!-- STOCK -->
     <section id="tab-stock" class="tab">
       <div class="card no-print">
         <div class="row">
@@ -305,6 +166,7 @@
       <div class="card" id="stockList"></div>
     </section>
 
+    <!-- MORE -->
     <section id="tab-more" class="tab">
       <div class="card">
         <h3 style="margin:0 0 8px;font-size:15px;">💳 ডিজিটাল পেমেন্ট ও QR</h3>
@@ -319,6 +181,15 @@
           <button onclick="openNoteModal()" style="min-height:38px;">+ নোট</button>
         </div>
         <div id="notesList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px;">💾 ব্যাকআপ ও রিস্টোর (JSON)</h3>
+        <div class="quick-grid no-print">
+          <button class="outline" onclick="exportBackupJSON()">ব্যাকআপ ডাউনলোড</button>
+          <button class="secondary" onclick="document.getElementById('backupFile').click()">রিস্টোর</button>
+        </div>
+        <input id="backupFile" type="file" accept="application/json" style="display:none;" onchange="importBackupJSON(this)" />
       </div>
 
       <div class="card">
@@ -354,12 +225,13 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzrY_os5448SSOAaE1s7rE-PcB-1w_C2MXAf93IAYVIGxwbKWLYaXPqN_YxMsJeuEhL/exec';
-    const CACHE_KEY = 'nmh_tali_cache_v1';
+    const CACHE_KEY = 'nmh_tali_cache_v2';
+    const PHOTO_KEY = 'nmh_cust_photos_v1';
 
-    let db = {
-      customers: [], tx: [], cash: [], stock: [], notes: [], payreq: [],
-      settings: { shopName: 'নাজমুল মেডিকেল হল', pin: '1234' }
-    };
+    let db = { customers: [], tx: [], cash: [], stock: [], notes: [], payreq: [], settings: { shopName: 'নাজমুল মেডিকেল হল', pin: '1234' } };
+    let localPhotos = {};
+    let draftPhotoBase64 = '';
+    let draftPhotoPreview = '';
     let selectedCustomerId = null;
     let pendingQueue = 0;
 
@@ -369,14 +241,26 @@
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.style.display = 'none', 2000);
+      showToast._timer = setTimeout(() => t.style.display = 'none', 2200);
     }
-
     function setStatus(msg) { document.getElementById('syncStatus').textContent = msg; }
     function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch (e) {} }
+    function savePhotos() { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(localPhotos)); } catch (e) {} }
+
+    function getCustomerPhoto(c) {
+      if (localPhotos[c.id]) return localPhotos[c.id];
+      if (c.photoUrl) return c.photoUrl;
+      return '';
+    }
+
+    function avatarHTML(c, cls = '') {
+      const url = getCustomerPhoto(c);
+      if (url) return `<img class="avatar ${cls}" src="${esc(url)}" alt="${esc(c.name)}" onerror="this.style.display='none'" />`;
+      const initial = (c.name || '?').trim().charAt(0).toUpperCase();
+      return `<div class="avatar ${cls}">${esc(initial)}</div>`;
+    }
 
     function switchTab(name) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -384,11 +268,7 @@
       document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-
-    function openModal(html) {
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalBg').style.display = 'flex';
-    }
+    function openModal(html) { document.getElementById('modalBody').innerHTML = html; document.getElementById('modalBg').style.display = 'flex'; }
     function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
 
     async function syncPost(payload, onFailRollback) {
@@ -404,14 +284,17 @@
         pendingQueue = Math.max(0, pendingQueue - 1);
         if (!json.ok) {
           if (onFailRollback) onFailRollback();
-          showToast('সিঙ্ক ব্যর্থ: ' + (json.error || ''));
+          showToast('সিঙ্ক ব্যর্থ');
         } else {
+          if (json.photoUrl && payload.action === 'addCustomer' && payload.id) {
+            const c = db.customers.find(x => x.id === payload.id);
+            if (c) { c.photoUrl = json.photoUrl; saveCache(); }
+          }
           setStatus(pendingQueue ? `সিঙ্ক হচ্ছে (${pendingQueue})...` : 'Sheet সিঙ্কড');
         }
       } catch (e) {
         pendingQueue = Math.max(0, pendingQueue - 1);
         setStatus('অফলাইন (ক্যাশে সেভড)');
-        showToast('নেটওয়ার্ক সমস্যা, পরে সিঙ্ক করুন');
       }
     }
 
@@ -422,8 +305,7 @@
         const json = await res.json();
         if (json.ok) {
           db = json;
-          saveCache();
-          renderAll();
+          saveCache(); renderAll();
           setStatus('Sheet সিঙ্কড');
           if (showMsg) showToast('আপডেট হয়েছে');
         }
@@ -452,10 +334,7 @@
 
     function renderHome() {
       let due = 0, credit = 0;
-      db.customers.forEach(c => {
-        const b = custBalance(c.id);
-        if (b > 0) due += b; else credit += Math.abs(b);
-      });
+      db.customers.forEach(c => { const b = custBalance(c.id); if (b > 0) due += b; else credit += Math.abs(b); });
       const sale = db.cash.filter(x => x.entryType === 'sale').reduce((s, x) => s + Number(x.amount), 0);
       const exp = db.cash.filter(x => x.entryType !== 'sale').reduce((s, x) => s + Number(x.amount), 0);
       document.getElementById('sumDue').textContent = money(due);
@@ -471,7 +350,7 @@
           <div><strong>${esc(c ? c.name : 'অজানা')}</strong><br><small style="color:var(--muted)">${esc(t.note || '')} • ${esc(t.date || '')}</small></div>
           <strong class="${t.txType === 'due' ? 'due' : 'paid'}">${t.txType === 'due' ? '+' : '-'}${money(t.amount)}</strong>
         </div>`;
-      }).join('') : '<small style="color:var(--muted)">কোনো লেনদেন নেই।</small>';
+      }).join('') : '<small style="color:var(--muted)">লেনদেন নেই।</small>';
     }
 
     function renderKhata() {
@@ -486,22 +365,21 @@
       document.getElementById('khataList').innerHTML = list.length ? list.map(c => {
         const b = custBalance(c.id);
         return `<div class="list-item" style="cursor:pointer;" onclick="selectCustomer('${c.id}')">
-          <div><strong>${esc(c.name)}</strong> <span class="tag">${c.type === 'supplier' ? 'সাপ্লায়ার' : 'কাস্টমার'}</span><br><small style="color:var(--muted)">${esc(c.phone || 'নম্বর নেই')}</small></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${avatarHTML(c)}
+            <div style="min-width:0;"><strong>${esc(c.name)}</strong> <span class="tag">${c.type === 'supplier' ? 'সাপ্লায়ার' : 'কাস্টমার'}</span><br><small style="color:var(--muted)">${esc(c.phone || 'নম্বর নেই')}</small></div>
+          </div>
           <div>
             <strong class="${b >= 0 ? 'due' : 'paid'}">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong><br>
             <button class="danger" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','due')">+ বাকি</button>
             <button class="success" style="min-height:30px;padding:3px 8px;font-size:12px;margin-top:4px;" onclick="event.stopPropagation(); openTxModal('${c.id}','paid')">+ জমা</button>
           </div>
         </div>`;
-      }).join('') : '<small style="color:var(--muted)">কোনো হিসাব পাওয়া যায়নি।</small>';
+      }).join('') : '<small style="color:var(--muted)">কোনো হিসাব নেই।</small>';
       if (selectedCustomerId) renderCustomerDetail(selectedCustomerId);
     }
 
-    function selectCustomer(id) {
-      selectedCustomerId = id;
-      renderCustomerDetail(id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function selectCustomer(id) { selectedCustomerId = id; renderCustomerDetail(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
     function renderCustomerDetail(id) {
       const c = db.customers.find(x => String(x.id) === String(id));
@@ -511,22 +389,30 @@
       const txs = db.tx.filter(t => String(t.customerId) === String(id)).slice().reverse();
       const cleanPhone = String(c.phone || '').replace(/\D/g, '');
       const waMsg = encodeURIComponent(`আসসালামু আলাইকুম ${c.name}, ${db.settings.shopName || 'নাজমুল মেডিকেল হল'}-এ আপনার বর্তমান বাকি ${b} টাকা।`);
+      const shareText = encodeURIComponent(`${db.settings.shopName || 'নাজমুল মেডিকেল হল'}
+হিসাব: ${c.name}
+বর্তমান বাকি: ${b} টাকা`);
 
       box.style.display = 'block';
       box.innerHTML = `
         <div class="row" style="justify-content:space-between;">
-          <div><h3 style="margin:0;">${esc(c.name)}</h3><small style="color:var(--muted)">${esc(c.phone || '')} ${esc(c.address || '')}</small></div>
-          <strong class="${b >= 0 ? 'due' : 'paid'}" style="font-size:18px;">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${avatarHTML(c, 'avatar-lg')}
+            <div><h3 style="margin:0;">${esc(c.name)}</h3><small style="color:var(--muted)">${esc(c.phone || '')} ${esc(c.address || '')}</small></div>
+          </div>
+          <strong class="${b >= 0 ? 'due' : 'paid'}" style="font-size:17px;">${b >= 0 ? 'পাবো ' + money(b) : 'দেবো ' + money(Math.abs(b))}</strong>
         </div>
         <div class="quick-grid no-print" style="margin-bottom:8px;">
           <button class="danger" onclick="openTxModal('${c.id}','due')">- বাকি দিলাম</button>
           <button class="success" onclick="openTxModal('${c.id}','paid')">+ টাকা পেলাম</button>
         </div>
         <div class="row no-print">
-          ${cleanPhone ? `<a href="tel:${cleanPhone}"><button class="secondary" type="button" style="min-height:36px;padding:6px 10px;font-size:13px;">📞 কল</button></a>` : ''}
-          ${cleanPhone ? `<a target="_blank" href="https://wa.me/88${cleanPhone.replace(/^88/,'')}?text=${waMsg}"><button class="outline" type="button" style="min-height:36px;padding:6px 10px;font-size:13px;">WhatsApp</button></a>` : ''}
-          <button class="secondary" style="min-height:36px;padding:6px 10px;font-size:13px;" onclick="deleteCustomer('${c.id}')">ডিলিট</button>
-          <button class="outline" style="min-height:36px;padding:6px 10px;font-size:13px;" onclick="selectedCustomerId=null;renderKhata()">বন্ধ</button>
+          ${cleanPhone ? `<a href="tel:${cleanPhone}"><button class="secondary" type="button" style="min-height:36px;padding:6px 10px;">📞 কল</button></a>` : ''}
+          ${cleanPhone ? `<a target="_blank" href="https://wa.me/88${cleanPhone.replace(/^88/,'')}?text=${waMsg}"><button class="outline" type="button" style="min-height:36px;padding:6px 10px;">WhatsApp</button></a>` : ''}
+          ${cleanPhone ? `<a href="sms:${cleanPhone}?body=${waMsg}"><button class="outline" type="button" style="min-height:36px;padding:6px 10px;">SMS</button></a>` : ''}
+          <button class="outline" style="min-height:36px;padding:6px 10px;" onclick="navigator.share ? navigator.share({text: decodeURIComponent('${shareText}')}).catch(()=>{}) : showToast('শেয়ার সমর্থিত নয়')">শেয়ার</button>
+          <button class="secondary" style="min-height:36px;padding:6px 10px;" onclick="deleteCustomer('${c.id}')">ডিলিট</button>
+          <button class="outline" style="min-height:36px;padding:6px 10px;" onclick="selectedCustomerId=null;renderKhata()">বন্ধ</button>
         </div>
         ${txs.length ? txs.map(t => `<div class="list-item">
           <div><strong>${t.txType === 'due' ? 'বাকি' : 'জমা'}</strong><br><small style="color:var(--muted)">${esc(t.note || '')} • ${esc(t.date || '')}</small></div>
@@ -547,22 +433,25 @@
     function renderStock() {
       const q = (document.getElementById('stockSearch').value || '').toLowerCase();
       const items = db.stock.filter(s => String(s.name).toLowerCase().includes(q));
-      document.getElementById('stockList').innerHTML = items.length ? items.map(s => `<div class="list-item">
-        <div><strong>${esc(s.name)}</strong><br><small style="color:var(--muted)">ক্রয় ${money(s.buyPrice)} | বিক্রয় ${money(s.sellPrice)}</small></div>
-        <div class="row" style="margin:0;gap:4px;width:auto;">
-          <strong>${s.qty} ${esc(s.unit)}</strong>
-          <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',1)">+</button>
-          <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',-1)">-</button>
-        </div>
-      </div>`).join('') : '<small style="color:var(--muted)">স্টক খালি।</small>';
+      document.getElementById('stockList').innerHTML = items.length ? items.map(s => {
+        const low = Number(s.qty) <= 5;
+        return `<div class="list-item">
+          <div><strong>${esc(s.name)}</strong> ${low ? '<span class="tag" style="background:#fee2e2;color:#b91c1c;">কম স্টক</span>' : ''}<br><small style="color:var(--muted)">ক্রয় ${money(s.buyPrice)} | বিক্রয় ${money(s.sellPrice)}</small></div>
+          <div class="row" style="margin:0;gap:4px;width:auto;">
+            <strong>${s.qty} ${esc(s.unit)}</strong>
+            <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',1)">+</button>
+            <button class="outline no-print" style="min-height:36px;padding:4px 10px;" onclick="changeStock('${s.id}',-1)">-</button>
+          </div>
+        </div>`;
+      }).join('') : '<small style="color:var(--muted)">স্টক খালি।</small>';
     }
 
     function renderMore() {
       const s = db.settings || {};
-      document.getElementById('payInfo').innerHTML = `<div><strong>bKash:</strong> ${esc(s.bkash || '-')} | <strong>Nagad:</strong> ${esc(s.nagad || '-')}</div>`;
+      document.getElementById('payInfo').innerHTML = `<div><strong>bKash:</strong> ${esc(s.bkash || '-')} | <strong>Nagad:</strong> ${esc(s.nagad || '-')}</div>${s.qrUrl ? `<img src="${esc(s.qrUrl)}" style="max-width:140px;margin-top:6px;border-radius:8px;border:1px solid var(--border);" />` : ''}`;
       document.getElementById('payReqList').innerHTML = db.payreq.slice().reverse().map(p => `<div class="list-item">
         <div><strong>${esc(p.customerName)}</strong> (${esc(p.method)}) — ${money(p.amount)}<br><small style="color:var(--muted)">TrxID: ${esc(p.trxId)}</small></div>
-        <span class="tag">${esc(p.status)}</span>
+        ${p.status === 'Pending' ? `<button class="success" style="min-height:32px;padding:4px 8px;font-size:12px;" onclick="approvePayReq('${p.id}')">Approve</button>` : '<span class="tag">Approved</span>'}
       </div>`).join('') || '';
       document.getElementById('notesList').innerHTML = db.notes.slice().reverse().map(n => `<div class="list-item">
         <div><strong>${esc(n.title)}</strong><br><small>${esc(n.body)}</small></div>
@@ -577,31 +466,64 @@
       document.getElementById('setAddress').value = s.shopAddress || '';
     }
 
+    // Photo capture & compression for mobile
+    function handlePhotoInput(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 360;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          draftPhotoPreview = dataUrl;
+          draftPhotoBase64 = dataUrl.split(',')[1] || '';
+          const prev = document.getElementById('mPhotoPreview');
+          if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function openCustomerModal() {
-      openModal(`<h3 style="margin-top:0;">নতুন হিসাব</h3>
+      draftPhotoBase64 = ''; draftPhotoPreview = '';
+      openModal(`<h3 style="margin-top:0;">নতুন হিসাব (ছবিসহ)</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <img id="mPhotoPreview" class="preview-img" />
+          <label class="outline" style="flex:1;min-height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:600;">
+            📷 ক্যামেরা / গ্যালারি
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoInput(this)" />
+          </label>
+        </div>
         <input id="mCName" placeholder="নাম *" style="margin-bottom:8px;" />
         <input id="mCPhone" inputmode="tel" placeholder="মোবাইল নম্বর" style="margin-bottom:8px;" />
         <select id="mCType" style="margin-bottom:8px;"><option value="customer">কাস্টমার</option><option value="supplier">সাপ্লায়ার</option></select>
         <input id="mCAddr" placeholder="ঠিকানা" style="margin-bottom:10px;" />
         <div class="quick-grid"><button onclick="saveCustomer()">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
-      setTimeout(() => document.getElementById('mCName').focus(), 50);
     }
+
     function saveCustomer() {
       const name = document.getElementById('mCName').value.trim();
       if (!name) return showToast('নাম লিখুন');
-      const item = { id: 'C' + Date.now(), name, phone: mCPhone.value.trim(), type: mCType.value, address: mCAddr.value.trim(), createdAt: nowStr() };
+      const id = 'C' + Date.now();
+      if (draftPhotoPreview) { localPhotos[id] = draftPhotoPreview; savePhotos(); }
+      const item = { id, name, phone: mCPhone.value.trim(), type: mCType.value, address: mCAddr.value.trim(), photoUrl: '', createdAt: nowStr() };
       const prev = db.customers.slice();
-      db.customers.push(item);
-      saveCache(); renderAll(); closeModal(); showToast('হিসাব যোগ হয়েছে');
-      syncPost({ action: 'addCustomer', ...item }, () => { db.customers = prev; saveCache(); renderAll(); });
+      db.customers.push(item); saveCache(); renderAll(); closeModal(); showToast('হিসাব যোগ হয়েছে');
+      syncPost({ action: 'addCustomer', ...item, photoBase64: draftPhotoBase64, photoMime: 'image/jpeg' }, () => { db.customers = prev; saveCache(); renderAll(); });
     }
 
     function openTxModal(cid, txType) {
       const c = db.customers.find(x => String(x.id) === String(cid));
       openModal(`<h3 style="margin-top:0;">${esc(c ? c.name : '')} — ${txType === 'due' ? 'বাকি দিলাম' : 'টাকা পেলাম'}</h3>
-        <div class="chips">
-          ${[50,100,200,500,1000].map(v => `<button type="button" class="chip" onclick="document.getElementById('mTxAmt').value=${v}">+৳${v}</button>`).join('')}
-        </div>
+        <div class="chips">${[50,100,200,500,1000].map(v => `<button type="button" class="chip" onclick="document.getElementById('mTxAmt').value=${v}">+৳${v}</button>`).join('')}</div>
         <input id="mTxAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ *" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') saveTx('${cid}','${txType}')" />
         <input id="mTxNote" placeholder="বিবরণ / ওষুধের নাম" style="margin-bottom:10px;" onkeydown="if(event.key==='Enter') saveTx('${cid}','${txType}')" />
         <div class="quick-grid"><button class="${txType==='due'?'danger':'success'}" onclick="saveTx('${cid}','${txType}')">যোগ করুন</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
@@ -612,8 +534,7 @@
       if (!amount || amount <= 0) return showToast('সঠিক টাকা লিখুন');
       const item = { id: 'T' + Date.now(), customerId: cid, txType, amount, note: mTxNote.value.trim(), date: nowStr() };
       const prev = db.tx.slice();
-      db.tx.push(item);
-      saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
+      db.tx.push(item); saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
       syncPost({ action: 'addTx', ...item }, () => { db.tx = prev; saveCache(); renderAll(); });
     }
 
@@ -623,15 +544,13 @@
         <input id="mCaAmt" type="number" inputmode="numeric" placeholder="টাকার পরিমাণ *" style="margin-bottom:8px;" />
         <input id="mCaNote" placeholder="নোট" style="margin-bottom:10px;" />
         <div class="quick-grid"><button class="${entryType==='sale'?'success':'danger'}" onclick="saveCash('${entryType}')">সংরক্ষণ</button><button class="secondary" onclick="closeModal()">বাতিল</button></div>`);
-      setTimeout(() => document.getElementById('mCaTitle').focus(), 50);
     }
     function saveCash(entryType) {
       const amount = Number(document.getElementById('mCaAmt').value);
       if (!mCaTitle.value.trim() || !amount) return showToast('তথ্য দিন');
       const item = { id: 'K' + Date.now(), entryType, title: mCaTitle.value.trim(), amount, note: mCaNote.value.trim(), date: nowStr() };
       const prev = db.cash.slice();
-      db.cash.push(item);
-      saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
+      db.cash.push(item); saveCache(); renderAll(); closeModal(); showToast('সেভ হয়েছে');
       syncPost({ action: 'addCash', ...item }, () => { db.cash = prev; saveCache(); renderAll(); });
     }
 
@@ -656,28 +575,10 @@
       syncPost({ action: 'updateStockQty', id, qty: s.qty });
     }
 
-    function deleteCustomer(id) {
-      if (!confirm('মুছবেন?')) return;
-      db.customers = db.customers.filter(x => String(x.id) !== String(id));
-      if (selectedCustomerId === id) selectedCustomerId = null;
-      saveCache(); renderAll();
-      syncPost({ action: 'deleteCustomer', id });
-    }
-    function deleteTx(id) {
-      db.tx = db.tx.filter(x => String(x.id) !== String(id));
-      saveCache(); renderAll();
-      syncPost({ action: 'deleteTx', id });
-    }
-    function deleteCash(id) {
-      db.cash = db.cash.filter(x => String(x.id) !== String(id));
-      saveCache(); renderAll();
-      syncPost({ action: 'deleteCash', id });
-    }
-    function deleteNote(id) {
-      db.notes = db.notes.filter(x => String(x.id) !== String(id));
-      saveCache(); renderMore();
-      syncPost({ action: 'deleteNote', id });
-    }
+    function deleteCustomer(id) { if (!confirm('মুছবেন?')) return; db.customers = db.customers.filter(x => String(x.id) !== String(id)); if (selectedCustomerId === id) selectedCustomerId = null; saveCache(); renderAll(); syncPost({ action: 'deleteCustomer', id }); }
+    function deleteTx(id) { db.tx = db.tx.filter(x => String(x.id) !== String(id)); saveCache(); renderAll(); syncPost({ action: 'deleteTx', id }); }
+    function deleteCash(id) { db.cash = db.cash.filter(x => String(x.id) !== String(id)); saveCache(); renderAll(); syncPost({ action: 'deleteCash', id }); }
+    function deleteNote(id) { db.notes = db.notes.filter(x => String(x.id) !== String(id)); saveCache(); renderMore(); syncPost({ action: 'deleteNote', id }); }
 
     function openNoteModal() {
       openModal(`<h3 style="margin-top:0;">নতুন নোট</h3>
@@ -706,24 +607,56 @@
       db.payreq.push(item); saveCache(); renderMore(); closeModal();
       syncPost({ action: 'addPayReq', ...item });
     }
+    function approvePayReq(id) {
+      const p = db.payreq.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.status = 'Approved'; saveCache(); renderMore();
+      syncPost({ action: 'updatePayReqStatus', id, status: 'Approved' });
+    }
 
     function saveSettings() {
-      const settings = {
-        shopName: setShopName.value.trim() || 'নাজমুল মেডিকেল হল',
-        shopPhone: setPhone.value.trim(),
-        pin: setPin.value.trim() || '1234',
-        bkash: setBkash.value.trim(),
-        nagad: setNagad.value.trim(),
-        qrUrl: setQrUrl.value.trim(),
-        shopAddress: setAddress.value.trim()
-      };
+      const settings = { shopName: setShopName.value.trim() || 'নাজমুল মেডিকেল হল', shopPhone: setPhone.value.trim(), pin: setPin.value.trim() || '1234', bkash: setBkash.value.trim(), nagad: setNagad.value.trim(), qrUrl: setQrUrl.value.trim(), shopAddress: setAddress.value.trim() };
       db.settings = settings; saveCache(); renderAll(); showToast('সেটিংস সেভ হয়েছে');
       syncPost({ action: 'saveSettings', settings });
     }
 
+    function exportStatementCSV() {
+      const rows = [['Name','Phone','Type','Balance']];
+      db.customers.forEach(c => rows.push([c.name, c.phone || '', c.type || '', custBalance(c.id)]));
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('
+');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'talikhata_statement.csv';
+      a.click();
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ db, localPhotos }, null, 2)], { type: 'application/json' }));
+      a.download = 'talikhata_backup.json';
+      a.click();
+    }
+    function importBackupJSON(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.db) { db = parsed.db; saveCache(); }
+          if (parsed.localPhotos) { localPhotos = parsed.localPhotos; savePhotos(); }
+          renderAll(); showToast('ব্যাকআপ রিস্টোর হয়েছে');
+        } catch (e) { showToast('ভুল JSON ফাইল'); }
+      };
+      r.readAsText(f);
+    }
+
     try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (cached && cached.customers) { db = cached; renderAll(); }
+      const p = JSON.parse(localStorage.getItem(PHOTO_KEY) || 'null');
+      if (p) localPhotos = p;
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.customers) { db = c; renderAll(); }
     } catch (e) {}
     loadData(false);
   </script>
