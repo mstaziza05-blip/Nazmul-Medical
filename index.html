@@ -239,6 +239,13 @@
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const nowStr = () => new Date().toLocaleString('en-GB');
 
+    function normalizeDigits(str) {
+      const bn = '০১২৩৪৫৬৭৮৯';
+      return String(str || '')
+        .replace(/[০-৯]/g, d => String(bn.indexOf(d)))
+        .trim();
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.style.display = 'block';
@@ -303,9 +310,13 @@
         setStatus('সিঙ্ক হচ্ছে...');
         const res = await fetch(API_URL + '?action=all&_=' + Date.now());
         const json = await res.json();
-        if (json.ok) {
+        if (json && json.ok) {
+          const prevPin = (db.settings && db.settings.pin) || '1234';
           db = json;
-          saveCache(); renderAll();
+          db.settings = Object.assign({ shopName: 'নাজমুল মেডিকেল হল', pin: prevPin }, json.settings || {});
+          if (!db.settings.pin) db.settings.pin = prevPin;
+          saveCache();
+          renderAll();
           setStatus('Sheet সিঙ্কড');
           if (showMsg) showToast('আপডেট হয়েছে');
         }
@@ -316,10 +327,25 @@
     }
 
     function unlockApp() {
-      const entered = document.getElementById('pinInput').value.trim();
-      const realPin = String((db.settings && db.settings.pin) || '1234');
-      if (entered === realPin) document.getElementById('lockScreen').style.display = 'none';
-      else document.getElementById('pinError').textContent = 'ভুল PIN!';
+      const entered = normalizeDigits(document.getElementById('pinInput').value);
+      const cachedPin = (() => {
+        try {
+          const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+          return c && c.settings && c.settings.pin;
+        } catch (e) { return null; }
+      })();
+      const realPin = normalizeDigits((db.settings && db.settings.pin) || cachedPin || '1234');
+
+      if (!entered) {
+        document.getElementById('pinError').textContent = 'PIN লিখুন!';
+        return;
+      }
+      if (entered === realPin) {
+        document.getElementById('pinError').textContent = '';
+        document.getElementById('lockScreen').style.display = 'none';
+      } else {
+        document.getElementById('pinError').textContent = 'ভুল PIN!';
+      }
     }
 
     function custBalance(cid) {
@@ -389,9 +415,7 @@
       const txs = db.tx.filter(t => String(t.customerId) === String(id)).slice().reverse();
       const cleanPhone = String(c.phone || '').replace(/\D/g, '');
       const waMsg = encodeURIComponent(`আসসালামু আলাইকুম ${c.name}, ${db.settings.shopName || 'নাজমুল মেডিকেল হল'}-এ আপনার বর্তমান বাকি ${b} টাকা।`);
-      const shareText = encodeURIComponent(`${db.settings.shopName || 'নাজমুল মেডিকেল হল'}
-হিসাব: ${c.name}
-বর্তমান বাকি: ${b} টাকা`);
+      const shareText = encodeURIComponent(`${db.settings.shopName || 'নাজমুল মেডিকেল হল'}\nহিসাব: ${c.name}\nবর্তমান বাকি: ${b} টাকা`);
 
       box.style.display = 'block';
       box.innerHTML = `
@@ -466,7 +490,6 @@
       document.getElementById('setAddress').value = s.shopAddress || '';
     }
 
-    // Photo capture & compression for mobile
     function handlePhotoInput(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -615,7 +638,15 @@
     }
 
     function saveSettings() {
-      const settings = { shopName: setShopName.value.trim() || 'নাজমুল মেডিকেল হল', shopPhone: setPhone.value.trim(), pin: setPin.value.trim() || '1234', bkash: setBkash.value.trim(), nagad: setNagad.value.trim(), qrUrl: setQrUrl.value.trim(), shopAddress: setAddress.value.trim() };
+      const settings = {
+        shopName: setShopName.value.trim() || 'নাজমুল মেডিকেল হল',
+        shopPhone: setPhone.value.trim(),
+        pin: normalizeDigits(setPin.value) || '1234',
+        bkash: setBkash.value.trim(),
+        nagad: setNagad.value.trim(),
+        qrUrl: setQrUrl.value.trim(),
+        shopAddress: setAddress.value.trim()
+      };
       db.settings = settings; saveCache(); renderAll(); showToast('সেটিংস সেভ হয়েছে');
       syncPost({ action: 'saveSettings', settings });
     }
@@ -623,8 +654,7 @@
     function exportStatementCSV() {
       const rows = [['Name','Phone','Type','Balance']];
       db.customers.forEach(c => rows.push([c.name, c.phone || '', c.type || '', custBalance(c.id)]));
-      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('
-');
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'talikhata_statement.csv';
